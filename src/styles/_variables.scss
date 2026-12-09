@@ -1,0 +1,19 @@
+// The leading underscore tells Sass this file is a "partial" that other
+// files import instead of a stylesheet that is built on its own.
+
+// Colors (dark mode only)
+$background-color: #14151a;
+$panel-color: #1d1f27;
+$panel-border-color: #2c2f3b;
+$text-color: #e6e7ec;
+$muted-text-color: #8b8fa3;
+$accent-color: #8b7cf6;
+$accent-hover-color: #a094f8;
+$success-color: #4ade80;
+$error-color: #f87171;
+
+// Sizes
+$spacing-small: 8px;
+$spacing-medium: 16px;
+$spacing-large: 24px;
+$border-radius: 8px;

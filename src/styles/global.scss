@@ -1,0 +1,31 @@
+@use "./variables" as vars;
+
+:root {
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background-color: vars.$background-color;
+  color: vars.$text-color;
+  font-family: system-ui, sans-serif;
+  font-size: 16px;
+}
+
+button {
+  padding: vars.$spacing-small vars.$spacing-medium;
+  border: none;
+  border-radius: vars.$border-radius;
+  background-color: vars.$accent-color;
+  color: white;
+  font-size: 1rem;
+  cursor: pointer;
+
+  &:hover {
+    background-color: vars.$accent-hover-color;
+  }
+}

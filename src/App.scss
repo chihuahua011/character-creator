@@ -1,0 +1,29 @@
+@use "./styles/variables" as vars;
+
+// Two columns: a fixed-width sidebar and a content area that fills the rest.
+.app-layout {
+  display: flex;
+  height: 100vh;
+
+  &__sidebar {
+    width: 260px;
+    padding: vars.$spacing-medium;
+    border-right: 1px solid vars.$panel-border-color;
+    background-color: vars.$panel-color;
+  }
+
+  &__title {
+    margin-top: 0;
+    font-size: 1.25rem;
+  }
+
+  &__placeholder {
+    color: vars.$muted-text-color;
+  }
+
+  &__content {
+    flex: 1;
+    padding: vars.$spacing-large;
+    overflow-y: auto;
+  }
+}
