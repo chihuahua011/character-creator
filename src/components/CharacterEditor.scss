@@ -1,0 +1,29 @@
+@use "../styles/variables" as vars;
+
+.character-editor {
+  &__header {
+    display: flex;
+    gap: vars.$spacing-small;
+    align-items: center;
+  }
+
+  &__name-input {
+    flex: 1;
+    padding: vars.$spacing-small vars.$spacing-medium;
+    border: 1px solid vars.$panel-border-color;
+    border-radius: vars.$border-radius;
+    background-color: vars.$panel-color;
+    color: vars.$text-color;
+    font-size: 1.5rem;
+    font-weight: bold;
+
+    &:focus {
+      border-color: vars.$accent-color;
+      outline: none;
+    }
+  }
+
+  &__placeholder {
+    color: vars.$muted-text-color;
+  }
+}

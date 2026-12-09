@@ -1,0 +1,40 @@
+@use "../styles/variables" as vars;
+
+.character-list {
+  display: flex;
+  flex-direction: column;
+  gap: vars.$spacing-medium;
+  min-height: 0; // lets the list below scroll instead of growing the page
+
+  &__empty {
+    margin: 0;
+    color: vars.$muted-text-color;
+  }
+
+  &__items {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    overflow-y: auto;
+  }
+
+  &__item {
+    width: 100%;
+    background-color: transparent;
+    color: vars.$text-color;
+    text-align: left;
+
+    &:hover {
+      background-color: vars.$panel-border-color;
+    }
+
+    &--selected,
+    &--selected:hover {
+      background-color: vars.$accent-color;
+      color: white;
+    }
+  }
+}

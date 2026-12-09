@@ -1,3 +1,4 @@
+// Sass variables: one place for every color and size we reuse.
 // The leading underscore tells Sass this file is a "partial" that other
 // files import instead of a stylesheet that is built on its own.
 
@@ -11,6 +12,8 @@ $accent-color: #8b7cf6;
 $accent-hover-color: #a094f8;
 $success-color: #4ade80;
 $error-color: #f87171;
+$error-hover-color: #fca5a5;
+$secondary-hover-color: #3a3e4e;
 
 // Sizes
 $spacing-small: 8px;

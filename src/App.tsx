@@ -1,63 +1,134 @@
 import { useEffect, useState } from "react";
+import CharacterEditor from "./components/CharacterEditor";
+import CharacterList from "./components/CharacterList";
 import FolderSetupPanel from "./components/FolderSetupPanel";
-import { askUserToPickFolder, checkFolder, loadSavedFolderPath, saveFolderPath } from "./services/charactersFolderService";
+import { useCharacters } from "./hooks/useCharacters";
+import {
+  askUserToPickFolder,
+  checkFolder,
+  loadSavedFolderPath,
+  saveFolderPath,
+} from "./services/charactersFolderService";
+import { askUserToConfirm } from "./services/dialogService";
 import type { FolderCheckResult } from "./types/folderCheckResults";
 import "./App.scss";
 
 function App() {
-    const [charactersFolderPath, setCharactersFolderPath] = useState<string | null>(null);
-    const [folderCheckResult, setFolderCheckResult] = useState<FolderCheckResult | null>(null);
+  const [charactersFolderPath, setCharactersFolderPath] = useState<string | null>(null);
+  const [folderCheckResult, setFolderCheckResult] = useState<FolderCheckResult | null>(null);
+  const [isFolderSettingsOpen, setIsFolderSettingsOpen] = useState(false);
 
-    // Runs once when the app starts: reload the folder chosen last time.
-    useEffect(() => {
-        async function restoreSavedFolder() {
-            const savedFolderPath = loadSavedFolderPath();
-            if (savedFolderPath === null) {
-                return;
-            }
+  // Only a folder that passed the check counts as usable.
+  const usableFolderPath = folderCheckResult?.isUsable ? charactersFolderPath : null;
 
-            setCharactersFolderPath(savedFolderPath);
-            setFolderCheckResult(await checkFolder(savedFolderPath));
-        }
+  const {
+    characters,
+    selectedCharacter,
+    errorMessage,
+    selectCharacter,
+    createCharacter,
+    duplicateCharacter,
+    deleteCharacter,
+    updateCharacter,
+  } = useCharacters(usableFolderPath);
 
-        restoreSavedFolder();
-    }, []);
+  // Runs once when the app starts: reload the folder chosen last time.
+  useEffect(() => {
+    async function restoreSavedFolder() {
+      const savedFolderPath = loadSavedFolderPath();
+      if (savedFolderPath === null) {
+        return;
+      }
 
-    // Runs when the user clicks "choose folder" / "change folder"
-    async function handleChooseFolderClicked() {
-        const chosenFolderPath = await askUserToPickFolder();
-
-        // The user closed the window without choosing anything
-        if (chosenFolderPath === null) {
-            return;
-        }
-
-        const checkResult = await checkFolder(chosenFolderPath);
-        setFolderCheckResult(checkResult);
-
-        // Only remember the folder if we can really use it
-        if (checkResult.isUsable) {
-            setCharactersFolderPath(chosenFolderPath);
-            saveFolderPath(chosenFolderPath);
-        }
+      setCharactersFolderPath(savedFolderPath);
+      setFolderCheckResult(await checkFolder(savedFolderPath));
     }
 
-    return (
-        <div className="app-layout">
-            <aside className="app-layout__sidebar">
-                <h1 className="app-layout__title">Character Creator</h1>
-                <p className="app-layout__placeholder">The character list will appear here.</p>
-            </aside>
+    restoreSavedFolder();
+  }, []);
 
-            <main className="app-layout__content">
-                <FolderSetupPanel 
-                    charactersFolderPath={charactersFolderPath}
-                    folderCheckResult={folderCheckResult}
-                    onChooseFolderClicked={handleChooseFolderClicked}
-                />
-            </main>
-        </div>
-    )
+  async function handleChooseFolderClicked() {
+    const chosenFolderPath = await askUserToPickFolder();
+    if (chosenFolderPath === null) {
+      return;
+    }
+
+    const checkResult = await checkFolder(chosenFolderPath);
+    setFolderCheckResult(checkResult);
+
+    if (checkResult.isUsable) {
+      setCharactersFolderPath(chosenFolderPath);
+      saveFolderPath(chosenFolderPath);
+      setIsFolderSettingsOpen(false);
+    }
+  }
+
+  async function handleDeleteClicked(folderName: string, characterName: string) {
+    const userConfirmed = await askUserToConfirm(
+      `Delete "${characterName}" and all of its files? This cannot be undone.`,
+    );
+
+    if (userConfirmed) {
+      await deleteCharacter(folderName);
+    }
+  }
+
+  // The main area shows one of three things.
+  function renderMainArea() {
+    if (usableFolderPath === null || isFolderSettingsOpen) {
+      return (
+        <FolderSetupPanel
+          charactersFolderPath={charactersFolderPath}
+          folderCheckResult={folderCheckResult}
+          onChooseFolderClicked={handleChooseFolderClicked}
+        />
+      );
+    }
+
+    if (selectedCharacter === null) {
+      return <p className="app-layout__hint">Select a character, or create a new one.</p>;
+    }
+
+    const { folderName, character } = selectedCharacter;
+
+    return (
+      <CharacterEditor
+        character={character}
+        onNameChanged={(newName) => updateCharacter(folderName, { name: newName })}
+        onDuplicateClicked={() => duplicateCharacter(folderName)}
+        onDeleteClicked={() => handleDeleteClicked(folderName, character.name)}
+      />
+    );
+  }
+
+  return (
+    <div className="app-layout">
+      <aside className="app-layout__sidebar">
+        <h1 className="app-layout__title">Character Creator</h1>
+
+        {usableFolderPath !== null && (
+          <CharacterList
+            characters={characters}
+            selectedFolderName={selectedCharacter?.folderName ?? null}
+            onCharacterSelected={selectCharacter}
+            onNewCharacterClicked={createCharacter}
+          />
+        )}
+
+        <button
+          className="button-secondary app-layout__folder-button"
+          onClick={() => setIsFolderSettingsOpen(!isFolderSettingsOpen)}
+        >
+          Characters folder
+        </button>
+      </aside>
+
+      <main className="app-layout__content">
+        {errorMessage !== null && <p className="app-layout__error">{errorMessage}</p>}
+        {renderMainArea()}
+      </main>
+    </div>
+  );
 }
 
 export default App;

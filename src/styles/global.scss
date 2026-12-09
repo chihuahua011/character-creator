@@ -29,3 +29,20 @@ button {
     background-color: vars.$accent-hover-color;
   }
 }
+
+.button-secondary {
+  background-color: vars.$panel-border-color;
+
+  &:hover {
+    background-color: vars.$secondary-hover-color;
+  }
+}
+
+.button-danger {
+  background-color: vars.$error-color;
+  color: #1a0a0a;
+
+  &:hover {
+    background-color: vars.$error-hover-color;
+  }
+}
