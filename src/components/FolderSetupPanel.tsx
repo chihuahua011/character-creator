@@ -1,4 +1,4 @@
-import type { FolderCheckResult } from "../types/folderCheckResults";
+import type { FolderCheckResult } from "../types/folderCheckResult";
 import "./FolderSetupPanel.scss";
 
 // "Props" are the values a parent component hands to a child component

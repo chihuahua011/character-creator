@@ -3,7 +3,7 @@
 // Keeping it out of the React components keeps the components easy to read.
 import { invoke } from "@tauri-apps/api/core";
 import { open } from "@tauri-apps/plugin-dialog";
-import type { FolderCheckResult } from "../types/folderCheckResults";
+import type { FolderCheckResult } from "../types/folderCheckResult";
 
 // The name under which we remember the chosen folder between app launches
 const SAVED_FOLDER_STORAGE_KEY = "charactersFolderPath";

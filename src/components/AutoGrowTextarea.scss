@@ -1,0 +1,21 @@
+@use "../styles/variables" as vars;
+
+.auto-grow-textarea {
+  display: block;
+  width: 100%;
+  padding: vars.$spacing-small vars.$spacing-medium;
+  border: 1px solid vars.$panel-border-color;
+  border-radius: vars.$border-radius;
+  background-color: vars.$panel-color;
+  color: vars.$text-color;
+  font-family: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  resize: none; // the box sizes itself, so manual resizing is switched off
+  overflow: hidden;
+
+  &:focus {
+    border-color: vars.$accent-color;
+    outline: none;
+  }
+}

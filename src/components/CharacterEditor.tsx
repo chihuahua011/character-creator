@@ -1,38 +1,89 @@
-import type { Character } from "../types/character";
+import { useState } from "react";
+import type { Character, CharacterField } from "../types/character";
+import FieldSheetEditor from "./FieldSheetEditor";
 import "./CharacterEditor.scss";
 
+// A union type: a value of this type can only be one of these exact words.
+type SheetTab = "personality" | "context";
+
 interface CharacterEditorProps {
-    character: Character;
-    onNameChanged: (newName: string) => void;
-    onDuplicateClicked: () => void;
-    onDeleteClicked: () => void;
+  character: Character;
+  onNameChanged: (newName: string) => void;
+  onPersonalityFieldsChanged: (newFields: CharacterField[]) => void;
+  onContextFieldsChanged: (newFields: CharacterField[]) => void;
+  onDuplicateClicked: () => void;
+  onDeleteClicked: () => void;
 }
 
-function CharacterEditor( {
-    character,
-    onNameChanged,
-    onDuplicateClicked,
-    onDeleteClicked,
+function CharacterEditor({
+  character,
+  onNameChanged,
+  onPersonalityFieldsChanged,
+  onContextFieldsChanged,
+  onDuplicateClicked,
+  onDeleteClicked,
 }: CharacterEditorProps) {
-    return (
-        <div className="character-editor">
-            <header className="character-editor__header">
-                <input 
-                    className="character-editor__name-input" 
-                    type="text"
-                    value={character.name}
-                    placeholder="Character name"
-                    onChange={(event) => onNameChanged(event.target.value)}
-                />
-                <button className="button-secondary" onClick={onDuplicateClicked}>Duplicate</button>
-                <button className="button-danger" onClick={onDeleteClicked}>Delete</button>
-            </header>
+  const [activeTab, setActiveTab] = useState<SheetTab>("personality");
 
-            <p className="character-editor__placeholder">
-                The Personality and Context sheets will appear here in the next step.
-            </p>
-        </div>
-    )
+  // Gives a tab button its look, depending on whether it is the open tab.
+  function getTabClassName(tab: SheetTab): string {
+    return tab === activeTab
+      ? "character-editor__tab character-editor__tab--active"
+      : "character-editor__tab";
+  }
+
+  return (
+    <div className="character-editor">
+      <header className="character-editor__header">
+        <input
+          className="character-editor__name-input"
+          type="text"
+          value={character.name}
+          placeholder="Character name"
+          onChange={(event) => onNameChanged(event.target.value)}
+        />
+        <button className="button-secondary" onClick={onDuplicateClicked}>
+          Duplicate
+        </button>
+        <button className="button-danger" onClick={onDeleteClicked}>
+          Delete
+        </button>
+      </header>
+
+      <nav className="character-editor__tabs">
+        <button
+          className={getTabClassName("personality")}
+          onClick={() => setActiveTab("personality")}
+        >
+          Personality
+        </button>
+        <button className={getTabClassName("context")} onClick={() => setActiveTab("context")}>
+          Context
+        </button>
+        <button
+          className="character-editor__tab"
+          disabled
+          title="Coming in the next phase"
+        >
+          First messages
+        </button>
+      </nav>
+
+      {activeTab === "personality" && (
+        <FieldSheetEditor
+          fields={character.personalityFields}
+          onFieldsChanged={onPersonalityFieldsChanged}
+        />
+      )}
+
+      {activeTab === "context" && (
+        <FieldSheetEditor
+          fields={character.contextFields}
+          onFieldsChanged={onContextFieldsChanged}
+        />
+      )}
+    </div>
+  );
 }
 
 export default CharacterEditor;

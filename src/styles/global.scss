@@ -46,3 +46,9 @@ button {
     background-color: vars.$error-hover-color;
   }
 }
+
+// Buttons that cannot be clicked right now look faded.
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

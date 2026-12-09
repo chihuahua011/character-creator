@@ -10,7 +10,7 @@ import {
   saveFolderPath,
 } from "./services/charactersFolderService";
 import { askUserToConfirm } from "./services/dialogService";
-import type { FolderCheckResult } from "./types/folderCheckResults";
+import type { FolderCheckResult } from "./types/folderCheckResult";
 import "./App.scss";
 
 function App() {
@@ -93,8 +93,15 @@ function App() {
 
     return (
       <CharacterEditor
+        key={folderName}
         character={character}
         onNameChanged={(newName) => updateCharacter(folderName, { name: newName })}
+        onPersonalityFieldsChanged={(newFields) =>
+          updateCharacter(folderName, { personalityFields: newFields })
+        }
+        onContextFieldsChanged={(newFields) =>
+          updateCharacter(folderName, { contextFields: newFields })
+        }
         onDuplicateClicked={() => duplicateCharacter(folderName)}
         onDeleteClicked={() => handleDeleteClicked(folderName, character.name)}
       />
