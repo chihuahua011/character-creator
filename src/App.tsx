@@ -4,6 +4,7 @@ import CharacterEditor from "./components/CharacterEditor";
 import CharacterList from "./components/CharacterList";
 import FolderSetupPanel from "./components/FolderSetupPanel";
 import { useCharacters } from "./hooks/useCharacters";
+import { characterMatchesFilters, collectAllTags } from "./utils/characterFilter";
 import {
   askUserToPickFolder,
   checkFolder,
@@ -19,6 +20,8 @@ function App() {
   const [folderCheckResult, setFolderCheckResult] = useState<FolderCheckResult | null>(null);
   const [isFolderSettingsOpen, setIsFolderSettingsOpen] = useState(false);
   const [appVersion, setAppVersion] = useState<string | null>(null);
+  const [searchText, setSearchText] = useState("");
+  const [selectedFilterTags, setSelectedFilterTags] = useState<string[]>([]);
 
   // Only a folder that passed the check counts as usable.
   const usableFolderPath = folderCheckResult?.isUsable ? charactersFolderPath : null;
@@ -34,6 +37,30 @@ function App() {
     updateCharacter,
     renameFolderToMatchName,
   } = useCharacters(usableFolderPath);
+
+  // Everything below is worked out from the data on every render, so it can
+  // never get out of date: nothing needs to be "kept in sync".
+  const availableTags = collectAllTags(characters);
+
+  // A tag filter only counts while some character still uses that tag.
+  const activeFilterTags = selectedFilterTags.filter((tag) => availableTags.includes(tag));
+
+  const visibleCharacters = characters.filter((loadedCharacter) =>
+    characterMatchesFilters(loadedCharacter.character, searchText, activeFilterTags),
+  );
+
+  function handleTagToggled(tag: string) {
+    setSelectedFilterTags(
+      activeFilterTags.includes(tag)
+        ? activeFilterTags.filter((activeTag) => activeTag !== tag)
+        : [...activeFilterTags, tag],
+    );
+  }
+
+  function handleClearFiltersClicked() {
+    setSearchText("");
+    setSelectedFilterTags([]);
+  }
 
   // Ask Tauri which version this app is. It reads the number from tauri.conf.json.
   useEffect(() => {
@@ -107,6 +134,7 @@ function App() {
         character={character}
         onNameChanged={(newName) => updateCharacter(folderName, { name: newName })}
         onNameEditingFinished={() => renameFolderToMatchName(folderName)}
+        onTagsChanged={(newTags) => updateCharacter(folderName, { tags: newTags })}
         onPersonalityFieldsChanged={(newFields) =>
           updateCharacter(folderName, { personalityFields: newFields })
         }
@@ -129,10 +157,16 @@ function App() {
 
         {usableFolderPath !== null && (
           <CharacterList
-            characters={characters}
+            characters={visibleCharacters}
             selectedFolderName={selectedCharacter?.folderName ?? null}
             onCharacterSelected={selectCharacter}
             onNewCharacterClicked={createCharacter}
+            searchText={searchText}
+            onSearchTextChanged={setSearchText}
+            availableTags={availableTags}
+            activeTags={activeFilterTags}
+            onTagToggled={handleTagToggled}
+            onClearFiltersClicked={handleClearFiltersClicked}
           />
         )}
 

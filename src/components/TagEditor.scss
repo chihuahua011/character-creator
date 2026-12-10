@@ -1,0 +1,48 @@
+@use "../styles/variables" as vars;
+
+.tag-editor {
+  display: flex;
+  flex-wrap: wrap;
+  gap: vars.$spacing-small;
+  align-items: center;
+
+  &__tag {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    padding: 2px 4px 2px 12px;
+    border-radius: 999px; // fully rounded ends
+    background-color: vars.$panel-border-color;
+    font-size: 0.9rem;
+  }
+
+  // The × button inside a tag. It starts from the global button style,
+  // so the accent background and the padding are replaced here.
+  &__remove-button {
+    padding: 0 8px;
+    background-color: transparent;
+    color: vars.$muted-text-color;
+    font-size: 1.1rem;
+    line-height: 1.4;
+
+    &:hover {
+      background-color: transparent;
+      color: vars.$error-color;
+    }
+  }
+
+  &__input {
+    min-width: 120px;
+    padding: 4px vars.$spacing-small;
+    border: 1px solid transparent;
+    border-radius: vars.$border-radius;
+    background-color: transparent;
+    color: vars.$text-color;
+    font-size: 0.9rem;
+
+    &:focus {
+      border-color: vars.$accent-color;
+      outline: none;
+    }
+  }
+}

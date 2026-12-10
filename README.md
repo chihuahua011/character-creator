@@ -24,6 +24,8 @@ comments throughout.
 - **First messages (greetings):** write several roleplay starters per
   character with a markdown editor and a live preview, and mark one as the
   default.
+- **Tags and search:** tag characters, search by name, tags or any text inside
+  a character, and filter the list by one or more tags.
 - **Autosave:** edits are written to disk a moment after you stop typing.
 - **Dark mode** interface.
 
@@ -31,7 +33,7 @@ comments throughout.
 
 | Phase | What |
 |-------|------|
-| 4 | Tags, avatar images and search |
+| 4 | Add images as character avatars, saving it next to the character files. |
 | 5 | Export as JSON, or as plain text with a `[Header]` per section (e.g. `[Appearance]`, `[Backstory]`), with a choice of which sections to include |
 | 6 | Token counts per field and in total (an estimate, since every model counts differently) |
 | 7 | Polish and release: error handling, keyboard shortcuts, app icon, release AppImage |
@@ -64,14 +66,15 @@ is also how custom fields work:
   "greetings": [
     { "id": "...", "title": "Library meeting", "text": "*She looks up.*", "isDefault": true }
   ],
-  "tags": [],
+  "tags": ["fantasy", "bard"],
   "createdAt": "2026-12-09T14:30:00.000Z",
   "updatedAt": "2026-12-09T14:35:12.000Z"
 }
 ```
 
-The folder name is created from the character's name when the character is
-first saved and does not change if you rename the character later.
+The folder name is created from the character's name and follows it when you
+rename the character (after you finish editing the name). If two characters
+share a name, the second folder gets a number (`aria-the-bard-2`).
 
 ## Tech stack
 
@@ -89,14 +92,15 @@ first saved and does not change if you rename the character later.
 ```
 src/
   components/   the screen pieces (character list, editors, preview...)
-  hooks/        useCharacters: the character list and the autosave logic
+  hooks/        useCharacters (the character list and autosave)
   services/     code that talks to Rust, dialogs and saved settings
   data/         builds new characters with their default fields
   types/        the shape of a character and other data
-  utils/        small helpers, such as turning a name into a folder name
+  utils/        small helpers: folder names, search and tag filtering
   styles/       Sass variables and global styles
 src-tauri/
-  src/lib.rs    the Rust commands: check folder, load, save, delete
+  src/lib.rs    the Rust commands: check folder, load, save, rename and delete
+                characters,
 ```
 
 ## Development
@@ -136,4 +140,30 @@ build fails with a "strip" error, retry with:
 
 ```bash
 NO_STRIP=true npm run tauri build
+```
+
+## Versioning
+
+The app follows [Semantic Versioning](https://semver.org/): `MAJOR.MINOR.PATCH`.
+While it is below 1.0.0, a new minor version (`0.4.0`) marks a finished
+feature phase and a patch version (`0.3.1`) is a fix.
+
+The version number is written in one place, `package.json`.
+`src-tauri/tauri.conf.json` reads it from there, and the app shows it at the
+bottom of the sidebar. To release a new version:
+
+```bash
+npm version minor --no-git-tag-version   # or "patch", or an exact number like 0.4.0
+```
+
+Then:
+
+1. Set the same `version` in `src-tauri/Cargo.toml`.
+2. Move the `[Unreleased]` notes in `CHANGELOG.md` under the new version and add the date.
+3. Commit, tag and push:
+
+```bash
+git commit -am "release: v0.4.0"
+git tag v0.4.0
+git push origin dev --tags
 ```

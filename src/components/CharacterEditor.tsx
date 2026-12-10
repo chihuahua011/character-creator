@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Character, CharacterField, Greeting } from "../types/character";
 import FieldSheetEditor from "./FieldSheetEditor";
 import GreetingsEditor from "./GreetingsEditor";
+import TagEditor from "./TagEditor";
 import "./CharacterEditor.scss";
 
 // A union type: a value of this type can only be one of these exact words.
@@ -10,7 +11,9 @@ type SheetTab = "personality" | "context" | "greetings";
 interface CharacterEditorProps {
   character: Character;
   onNameChanged: (newName: string) => void;
+  // Called when the user leaves the name box (clicks elsewhere or presses Tab).
   onNameEditingFinished: () => void;
+  onTagsChanged: (newTags: string[]) => void;
   onPersonalityFieldsChanged: (newFields: CharacterField[]) => void;
   onContextFieldsChanged: (newFields: CharacterField[]) => void;
   onGreetingsChanged: (newGreetings: Greeting[]) => void;
@@ -22,6 +25,7 @@ function CharacterEditor({
   character,
   onNameChanged,
   onNameEditingFinished,
+  onTagsChanged,
   onPersonalityFieldsChanged,
   onContextFieldsChanged,
   onGreetingsChanged,
@@ -55,6 +59,8 @@ function CharacterEditor({
           Delete
         </button>
       </header>
+
+      <TagEditor tags={character.tags} onTagsChanged={onTagsChanged} />
 
       <nav className="character-editor__tabs">
         <button
