@@ -1,16 +1,18 @@
 import { useState } from "react";
-import type { Character, CharacterField } from "../types/character";
+import type { Character, CharacterField, Greeting } from "../types/character";
 import FieldSheetEditor from "./FieldSheetEditor";
+import GreetingsEditor from "./GreetingsEditor";
 import "./CharacterEditor.scss";
 
 // A union type: a value of this type can only be one of these exact words.
-type SheetTab = "personality" | "context";
+type SheetTab = "personality" | "context" | "greetings";
 
 interface CharacterEditorProps {
   character: Character;
   onNameChanged: (newName: string) => void;
   onPersonalityFieldsChanged: (newFields: CharacterField[]) => void;
   onContextFieldsChanged: (newFields: CharacterField[]) => void;
+  onGreetingsChanged: (newGreetings: Greeting[]) => void;
   onDuplicateClicked: () => void;
   onDeleteClicked: () => void;
 }
@@ -20,6 +22,7 @@ function CharacterEditor({
   onNameChanged,
   onPersonalityFieldsChanged,
   onContextFieldsChanged,
+  onGreetingsChanged,
   onDuplicateClicked,
   onDeleteClicked,
 }: CharacterEditorProps) {
@@ -60,11 +63,7 @@ function CharacterEditor({
         <button className={getTabClassName("context")} onClick={() => setActiveTab("context")}>
           Context
         </button>
-        <button
-          className="character-editor__tab"
-          disabled
-          title="Coming in the next phase"
-        >
+        <button className={getTabClassName("greetings")} onClick={() => setActiveTab("greetings")}>
           First messages
         </button>
       </nav>
@@ -81,6 +80,10 @@ function CharacterEditor({
           fields={character.contextFields}
           onFieldsChanged={onContextFieldsChanged}
         />
+      )}
+
+      {activeTab === "greetings" && (
+        <GreetingsEditor greetings={character.greetings} onGreetingsChanged={onGreetingsChanged} />
       )}
     </div>
   );

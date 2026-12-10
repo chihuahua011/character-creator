@@ -6,6 +6,8 @@ interface AutoGrowTextareaProps {
   // Read out by screen readers, because the visible label is a separate element.
   accessibleLabel: string;
   placeholder?: string;
+  // How many lines tall the box is when it is empty. Defaults to 2.
+  minimumRows?: number;
   onValueChanged: (newValue: string) => void;
 }
 
@@ -14,6 +16,7 @@ function AutoGrowTextarea({
   value,
   accessibleLabel,
   placeholder,
+  minimumRows = 2,
   onValueChanged,
 }: AutoGrowTextareaProps) {
   // A "ref" is a direct handle to the real <textarea> element on the page.
@@ -40,7 +43,7 @@ function AutoGrowTextarea({
     <textarea
       ref={textareaElementRef}
       className="auto-grow-textarea"
-      rows={2}
+      rows={minimumRows}
       value={value}
       aria-label={accessibleLabel}
       placeholder={placeholder}

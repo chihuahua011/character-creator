@@ -102,6 +102,9 @@ function App() {
         onContextFieldsChanged={(newFields) =>
           updateCharacter(folderName, { contextFields: newFields })
         }
+        onGreetingsChanged={(newGreetings) =>
+          updateCharacter(folderName, { greetings: newGreetings })
+        }
         onDuplicateClicked={() => duplicateCharacter(folderName)}
         onDeleteClicked={() => handleDeleteClicked(folderName, character.name)}
       />

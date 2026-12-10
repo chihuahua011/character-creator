@@ -1,0 +1,56 @@
+@use "../styles/variables" as vars;
+
+.markdown-preview {
+  padding: vars.$spacing-small vars.$spacing-medium;
+  border: 1px solid vars.$panel-border-color;
+  border-radius: vars.$border-radius;
+  background-color: vars.$background-color;
+  line-height: 1.5;
+  overflow-wrap: anywhere; // very long words must not break the layout
+
+  &--empty {
+    color: vars.$muted-text-color;
+  }
+
+  // The markdown library creates plain <p>, <em>, <blockquote>... elements,
+  // so we style them by their tag names, from inside .markdown-preview.
+  p {
+    margin: 0 0 vars.$spacing-small;
+  }
+
+  // *italic* text, the usual way to write actions in roleplay
+  em {
+    color: vars.$muted-text-color;
+  }
+
+  blockquote {
+    margin: 0 0 vars.$spacing-small;
+    padding-left: vars.$spacing-medium;
+    border-left: 3px solid vars.$accent-color;
+    color: vars.$muted-text-color;
+  }
+
+  code {
+    padding: 2px 6px;
+    border-radius: 4px;
+    background-color: vars.$panel-color;
+    font-family: monospace;
+  }
+
+  h1,
+  h2,
+  h3 {
+    margin: 0 0 vars.$spacing-small;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 vars.$spacing-small;
+    padding-left: vars.$spacing-large;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px solid vars.$panel-border-color;
+  }
+}
