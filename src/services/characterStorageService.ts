@@ -81,3 +81,15 @@ export async function deleteCharacterFolder(
     folderName,
   });
 }
+// Moves a character's folder to a new name. The files inside stay untouched.
+export async function renameCharacterFolder(
+  charactersFolderPath: string,
+  oldFolderName: string,
+  newFolderName: string,
+): Promise<void> {
+  await invoke("rename_character_folder", {
+    charactersFolder: charactersFolderPath,
+    oldFolderName,
+    newFolderName,
+  });
+}

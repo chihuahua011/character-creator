@@ -154,6 +154,34 @@ fn delete_character_folder(characters_folder: String, folder_name: String) -> Re
         .map_err(|error| format!("Could not delete the character folder: {error}"))
 }
 
+#[tauri::command]
+fn rename_character_folder(
+    characters_folder: String,
+    old_folder_name: String,
+    new_folder_name: String,
+) -> Result<(), String> {
+    if !is_safe_folder_name(&old_folder_name) || !is_safe_folder_name(&new_folder_name) {
+        return Err("That is not a valid folder name.".to_string());
+    }
+
+    let characters_folder_path = Path::new(&characters_folder);
+    let old_folder_path = characters_folder_path.join(&old_folder_name);
+    let new_folder_path = characters_folder_path.join(&new_folder_name);
+
+    // Only rename folders that really are characters.
+    if !old_folder_path.join(CHARACTER_FILE_NAME).is_file() {
+        return Err("The character folder to rename was not found.".to_string());
+    }
+
+    // Never overwrite another folder that happens to have the wanted name.
+    if new_folder_path.exists() {
+        return Err("A folder with that name already exists.".to_string());
+    }
+
+    fs::rename(&old_folder_path, &new_folder_path)
+        .map_err(|error| format!("Could not rename the character folder: {error}"))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -165,7 +193,8 @@ pub fn run() {
             check_characters_folder,
             load_character_files,
             save_character_file,
-            delete_character_folder
+            delete_character_folder,
+            rename_character_folder
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

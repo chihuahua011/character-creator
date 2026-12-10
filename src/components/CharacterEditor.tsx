@@ -10,6 +10,7 @@ type SheetTab = "personality" | "context" | "greetings";
 interface CharacterEditorProps {
   character: Character;
   onNameChanged: (newName: string) => void;
+  onNameEditingFinished: () => void;
   onPersonalityFieldsChanged: (newFields: CharacterField[]) => void;
   onContextFieldsChanged: (newFields: CharacterField[]) => void;
   onGreetingsChanged: (newGreetings: Greeting[]) => void;
@@ -20,6 +21,7 @@ interface CharacterEditorProps {
 function CharacterEditor({
   character,
   onNameChanged,
+  onNameEditingFinished,
   onPersonalityFieldsChanged,
   onContextFieldsChanged,
   onGreetingsChanged,
@@ -44,6 +46,7 @@ function CharacterEditor({
           value={character.name}
           placeholder="Character name"
           onChange={(event) => onNameChanged(event.target.value)}
+          onBlur={onNameEditingFinished}
         />
         <button className="button-secondary" onClick={onDuplicateClicked}>
           Duplicate

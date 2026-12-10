@@ -1,3 +1,4 @@
+import { getVersion } from "@tauri-apps/api/app";
 import { useEffect, useState } from "react";
 import CharacterEditor from "./components/CharacterEditor";
 import CharacterList from "./components/CharacterList";
@@ -17,6 +18,7 @@ function App() {
   const [charactersFolderPath, setCharactersFolderPath] = useState<string | null>(null);
   const [folderCheckResult, setFolderCheckResult] = useState<FolderCheckResult | null>(null);
   const [isFolderSettingsOpen, setIsFolderSettingsOpen] = useState(false);
+  const [appVersion, setAppVersion] = useState<string | null>(null);
 
   // Only a folder that passed the check counts as usable.
   const usableFolderPath = folderCheckResult?.isUsable ? charactersFolderPath : null;
@@ -30,7 +32,13 @@ function App() {
     duplicateCharacter,
     deleteCharacter,
     updateCharacter,
+    renameFolderToMatchName,
   } = useCharacters(usableFolderPath);
+
+  // Ask Tauri which version this app is. It reads the number from tauri.conf.json.
+  useEffect(() => {
+    getVersion().then(setAppVersion);
+  }, []);
 
   // Runs once when the app starts: reload the folder chosen last time.
   useEffect(() => {
@@ -93,9 +101,12 @@ function App() {
 
     return (
       <CharacterEditor
-        key={folderName}
+        // The key must stay the same when the folder is renamed, otherwise React
+        // would treat it as a new editor and reset the open tab. createdAt never changes.
+        key={character.createdAt}
         character={character}
         onNameChanged={(newName) => updateCharacter(folderName, { name: newName })}
+        onNameEditingFinished={() => renameFolderToMatchName(folderName)}
         onPersonalityFieldsChanged={(newFields) =>
           updateCharacter(folderName, { personalityFields: newFields })
         }
@@ -131,6 +142,8 @@ function App() {
         >
           Characters folder
         </button>
+
+        {appVersion !== null && <p className="app-layout__version">Version {appVersion}</p>}
       </aside>
 
       <main className="app-layout__content">

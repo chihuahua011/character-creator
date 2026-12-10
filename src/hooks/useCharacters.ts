@@ -7,6 +7,7 @@ import { createDuplicateOf, createNewCharacter } from "../data/newCharacter";
 import {
   deleteCharacterFolder,
   loadAllCharacters,
+  renameCharacterFolder,
   saveCharacter,
 } from "../services/characterStorageService";
 import type { Character, LoadedCharacter } from "../types/character";
@@ -165,6 +166,56 @@ export function useCharacters(usableFolderPath: string | null) {
     }
   }
 
+  // Renames a character's folder so it matches the character's current name.
+  // We call this when the user finishes editing the name, not on every letter,
+  // so the folder is not renamed again and again while typing.
+  async function renameFolderToMatchName(folderName: string) {
+    if (usableFolderPath === null) {
+      return;
+    }
+
+    const entry = latestCharactersRef.current.find((item) => item.folderName === folderName);
+    if (entry === undefined) {
+      return;
+    }
+
+    // The new name must not clash with any OTHER character's folder.
+    const otherFolderNames = latestCharactersRef.current
+      .filter((item) => item.folderName !== folderName)
+      .map((item) => item.folderName);
+    const wantedFolderName = createUniqueFolderName(entry.character.name, otherFolderNames);
+
+    if (wantedFolderName === folderName) {
+      return; // already named correctly, nothing to do
+    }
+
+    try {
+      // If an autosave is still waiting, do it now. Otherwise it would run
+      // later and write into the old folder name, which no longer exists.
+      const waitingTimer = pendingSaveTimersRef.current.get(folderName);
+      if (waitingTimer !== undefined) {
+        window.clearTimeout(waitingTimer);
+        pendingSaveTimersRef.current.delete(folderName);
+        await saveCharacter(usableFolderPath, folderName, entry.character);
+      }
+
+      await renameCharacterFolder(usableFolderPath, folderName, wantedFolderName);
+
+      replaceCharacters(
+        latestCharactersRef.current.map((item) =>
+          item.folderName === folderName ? { ...item, folderName: wantedFolderName } : item,
+        ),
+      );
+
+      // Keep the same character selected under its new folder name.
+      setSelectedFolderName((currentlySelected) =>
+        currentlySelected === folderName ? wantedFolderName : currentlySelected,
+      );
+    } catch (error) {
+      reportError("Could not rename the character folder", error);
+    }
+  }
+
   const selectedCharacter =
     characters.find((entry) => entry.folderName === selectedFolderName) ?? null;
 
@@ -177,5 +228,6 @@ export function useCharacters(usableFolderPath: string | null) {
     duplicateCharacter,
     deleteCharacter,
     updateCharacter,
+    renameFolderToMatchName,
   };
 }
