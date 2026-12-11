@@ -1,0 +1,52 @@
+@use "../styles/variables" as vars;
+
+.default-fields-editor {
+    display: flex;
+    flex-direction: column;
+    gap: vars.$spacing-small;
+
+    &__title {
+        margin: vars.$spacing-small 0 0;
+        color: vars.$muted-text-color;
+    }
+
+    &__empty {
+        margin: 0;
+        color: vars.$muted-text-color;
+        font-size: 0.9rem;
+    }
+
+    // One field: its name on the left, the Remove button on the right.
+    &__row {
+        display: flex;
+        gap: vars.$spacing-small;
+        align-items: center;
+    }
+
+    &__add {
+        display: flex;
+        gap: vars.$spacing-small;
+        padding-top: vars.$spacing-small;
+    }
+
+    &__add-input {
+        flex: 1;
+        padding: vars.$spacing-small vars.$spacing-medium;
+        border: 1px solid vars.$panel-border-color;
+        border-radius: vars.$border-radius;
+        background-color: vars.$background-color;
+        color: vars.$text-color;
+        font-size: 1rem;
+
+        &:focus {
+            border-color: vars.$accent-color;
+            outline: none;
+        }
+    }
+
+    &__problem {
+        margin: 0;
+        color: vars.$error-color;
+        font-size: 0.9rem;
+    }
+}

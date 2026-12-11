@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { BUILT_IN_CONTEXT_FIELDS, BUILT_IN_PERSONALITY_FIELDS } from "../data/defaultSettings";
 import {
     askUserToPickFolder,
     checkFolder,
@@ -15,6 +16,7 @@ import {
     sliderPositionToSeconds,
 } from "../utils/autosaveDelay";
 import type { ExportFormat } from "../utils/exportFormatters";
+import DefaultFieldsEditor from "./DefaultFieldsEditor";
 import "./SettingsPage.scss";
 
 interface SettingsPageProps {
@@ -94,6 +96,19 @@ function SettingsPage({
 
         setFolderProblem(null);
         return chosenFolderPath;
+    }
+
+    // Puts the fields the app comes with back in both sheets (still only in the draft).
+    function handleResetFieldsClicked() {
+        setDraftValues({
+            ...draftValues,
+            settings: {
+                ...draftValues.settings,
+                defaultPersonalityFields: BUILT_IN_PERSONALITY_FIELDS,
+                defaultContextFields: BUILT_IN_CONTEXT_FIELDS,
+            },
+        });
+        setJustSaved(false);
     }
 
     async function handleChangeCharactersFolderClicked() {
@@ -277,6 +292,34 @@ function SettingsPage({
                         <option value="last-edited">Last edited first</option>
                     </select>
                 </label>
+            </div>
+
+            <div className="settings-page__section">
+                <h3>Fields of new characters</h3>
+                <p className="settings-page__hint">
+                    The fields a newly created character starts with. Characters you already
+                    have keep their own fields. In a character, the fields you add here can
+                    be removed, the fields the app came with cannot.
+                </p>
+
+                <DefaultFieldsEditor
+                    title="Personality sheet"
+                    fields={draftSettings.defaultPersonalityFields}
+                    onFieldsChanged={(newFields) =>
+                        changeSetting("defaultPersonalityFields", newFields)
+                    }
+                />
+                <DefaultFieldsEditor
+                    title="Context sheet"
+                    fields={draftSettings.defaultContextFields}
+                    onFieldsChanged={(newFields) =>
+                        changeSetting("defaultContextFields", newFields)
+                    }
+                />
+
+                <button className="button-secondary" onClick={handleResetFieldsClicked}>
+                    Reset to the built-in fields
+                </button>
             </div>
 
             <div className="settings-page__section">

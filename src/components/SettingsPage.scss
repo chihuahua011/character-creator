@@ -39,8 +39,8 @@
             font-size: 1rem;
         }
 
-        // The "button-secondary" buttons should not stretch across the panel.
-        button {
+        // The buttons placed directly in a panel should not stretch across it.
+        > button {
             align-self: flex-start;
         }
     }

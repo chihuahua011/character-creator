@@ -6,7 +6,7 @@
 // 2. The settings themselves, in a file called settings.json.
 import { invoke } from "@tauri-apps/api/core";
 import { CURRENT_SETTINGS_SCHEMA_VERSION, DEFAULT_SETTINGS } from "../data/defaultSettings";
-import type { AppSettings } from "../types/appSettings";
+import type { AppSettings, DefaultFieldDefinition } from "../types/appSettings";
 import { snapToAllowedDelay } from "../utils/autosaveDelay";
 
 // The name under which we remember a folder chosen just for the settings file.
@@ -33,6 +33,52 @@ export async function readSettingsFileText(
     return await invoke<string | null>("read_settings_file", {
         settingsFolder: settingsFolderPath,
     });
+}
+
+// Checks a list of fields from the settings file. Entries that are broken are
+// left out, and so are repeats (the same key, or the same name in other
+// letters). A list that is not a list at all gives the fallback. An empty list
+// is fine: it means "new characters start with no fields in this sheet".
+function sanitizeFieldList(
+    value: unknown,
+    fallback: DefaultFieldDefinition[],
+): DefaultFieldDefinition[] {
+    if (!Array.isArray(value)) {
+        return fallback;
+    }
+
+    const cleanFields: DefaultFieldDefinition[] = [];
+
+    for (const entry of value) {
+        if (typeof entry !== "object" || entry === null) {
+            continue;
+        }
+
+        const candidate = entry as Partial<
+            Record<keyof DefaultFieldDefinition, unknown>
+        >;
+        if (
+            typeof candidate.key !== "string" ||
+            typeof candidate.label !== "string"
+        ) {
+            continue;
+        }
+
+        const key = candidate.key.trim();
+        const label = candidate.label.trim();
+        const isRepeat = cleanFields.some(
+            (field) =>
+                field.key === key ||
+                field.label.toLowerCase() === label.toLowerCase(),
+        );
+        if (key === "" || label === "" || isRepeat) {
+            continue;
+        }
+
+        cleanFields.push({ key, label, isCustom: candidate.isCustom === true });
+    }
+
+    return cleanFields;
 }
 
 // A settings file can be edited by hand, so every value is checked.
@@ -69,6 +115,14 @@ function sanitizeSettings(parsedJson: unknown): AppSettings {
             candidate.characterSortOrder === "last-edited"
                 ? candidate.characterSortOrder
                 : DEFAULT_SETTINGS.characterSortOrder,
+        defaultPersonalityFields: sanitizeFieldList(
+            candidate.defaultPersonalityFields,
+            DEFAULT_SETTINGS.defaultPersonalityFields,
+        ),
+        defaultContextFields: sanitizeFieldList(
+            candidate.defaultContextFields,
+            DEFAULT_SETTINGS.defaultContextFields,
+        ),
     };
 }
 
