@@ -64,6 +64,10 @@ function App() {
   } = useCharacters(usableFolderPath, {
     isAutosaveEnabled: settings.isAutosaveEnabled,
     autosaveDelayMilliseconds: settings.autosaveDelaySeconds * 1000,
+    newCharacterFields: {
+      personalityFields: settings.defaultPersonalityFields,
+      contextFields: settings.defaultContextFields,
+    },
   });
 
   // Everything below is worked out from the data on every render, so it can

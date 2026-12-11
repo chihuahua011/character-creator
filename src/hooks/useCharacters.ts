@@ -3,7 +3,11 @@
 // is the only place that decides when files are saved.
 
 import { useEffect, useRef, useState } from "react";
-import { createDuplicateOf, createNewCharacter } from "../data/newCharacter";
+import {
+    createDuplicateOf,
+    createNewCharacter,
+    type NewCharacterFields,
+} from "../data/newCharacter";
 import {
     askUserToPickImage,
     copyAvatarImage,
@@ -19,20 +23,26 @@ import {
 import type { Character, LoadedCharacter } from "../types/character";
 import { createUniqueFolderName } from "../utils/folderName";
 
-// How saving should work. It comes from the settings page.
-interface SavingOptions {
+// Choices that come from the settings page.
+interface CharactersOptions {
     // true: edits are written on their own after a short wait.
     // false: edits stay in memory until the user saves them.
     isAutosaveEnabled: boolean;
     // After the last edit, wait this long before writing the file.
     // Typing fast then causes one save instead of one save per letter.
     autosaveDelayMilliseconds: number;
+    // The fields a newly created character starts with.
+    newCharacterFields: NewCharacterFields;
 }
 
 // Pass null while there is no usable characters folder yet.
 export function useCharacters(
     usableFolderPath: string | null,
-    { isAutosaveEnabled, autosaveDelayMilliseconds }: SavingOptions,
+    {
+        isAutosaveEnabled,
+        autosaveDelayMilliseconds,
+        newCharacterFields,
+    }: CharactersOptions,
 ) {
     const [characters, setCharacters] = useState<LoadedCharacter[]>([]);
     const [selectedFolderName, setSelectedFolderName] = useState<string | null>(
@@ -203,7 +213,9 @@ export function useCharacters(
     }
 
     async function createCharacter() {
-        await addCharacter(createNewCharacter("New Character"));
+        await addCharacter(
+            createNewCharacter("New Character", newCharacterFields),
+        );
     }
 
     async function duplicateCharacter(folderName: string) {

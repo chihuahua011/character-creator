@@ -1,37 +1,34 @@
 // Functions that build brand new Character objects
+import type { DefaultFieldDefinition } from "../types/appSettings";
 import type { Character, CharacterField } from "../types/character";
 
 const CURRENT_SCHEMA_VERSION = 1;
 
-function createBuiltInField(key: string, label: string): CharacterField {
-    return { key, label, value: "", isCustom: false };
+// The fields a new character starts with, as chosen in the settings.
+export interface NewCharacterFields {
+    personalityFields: DefaultFieldDefinition[];
+    contextFields: DefaultFieldDefinition[];
 }
 
-export function createNewCharacter(name: string): Character {
+// A field of the settings becomes an empty field of the character.
+function createEmptyField(definition: DefaultFieldDefinition): CharacterField {
+    return { ...definition, value: "" };
+}
+
+export function createNewCharacter(
+    name: string,
+    fields: NewCharacterFields,
+): Character {
     const nowAsText = new Date().toISOString();
 
     return {
         schemaVersion: CURRENT_SCHEMA_VERSION,
         name,
-        personalityFields: [
-            createBuiltInField("appearance", "Appearance"),
-            createBuiltInField("backstory", "Backstory"),
-            createBuiltInField("traits", "Traits"),
-            createBuiltInField("speech-style", "Speech style"),
-            createBuiltInField("likes-dislikes", "Likes/Dislikes"),
-            createBuiltInField("goals", "Goals"),
-            createBuiltInField("relationships", "Relationships"),
-            createBuiltInField("sexual-preferences", "Sexual preferences"),
-        ],
-        contextFields: [
-            createBuiltInField("context", "Context"),
-            createBuiltInField("setting", "Setting"),
-            createBuiltInField("engagement", "Engagement"),
-            createBuiltInField("system-rules", "System rules"),
-        ],
+        personalityFields: fields.personalityFields.map(createEmptyField),
+        contextFields: fields.contextFields.map(createEmptyField),
         greetings: [],
         tags: [],
-    avatarFileName: null,
+        avatarFileName: null,
         createdAt: nowAsText,
         updatedAt: nowAsText,
     };

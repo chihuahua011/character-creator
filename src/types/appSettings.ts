@@ -5,6 +5,16 @@ import type { ExportFormat } from "../utils/exportFormatters";
 // How the list of characters in the sidebar is ordered
 export type CharacterSortOrder = "name" | "last-edited";
 
+// One field of a sheet as it is set up in the settings: the same as a
+// CharacterField, but without the text (that belongs to each character).
+export interface DefaultFieldDefinition {
+    key: string;
+    label: string;
+    // false for the fields the app comes with, true for fields added by the user.
+    // A character cannot remove a built-in field, but it can remove a custom one.
+    isCustom: boolean;
+}
+
 export interface AppSettings {
     // Lets us upgrade old settings files if we ever change this layout.
     schemaVersion: number;
@@ -18,6 +28,10 @@ export interface AppSettings {
     // The format the Export tab opens with.
     defaultExportFormat: ExportFormat;
     characterSortOrder: CharacterSortOrder;
+    // The fields a NEWLY created character starts with. Existing characters
+    // keep the fields they already have.
+    defaultPersonalityFields: DefaultFieldDefinition[];
+    defaultContextFields: DefaultFieldDefinition[];
 }
 
 // Everything the settings page can change. Besides the settings themselves,
