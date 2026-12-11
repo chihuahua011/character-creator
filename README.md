@@ -26,6 +26,8 @@ comments throughout.
   default.
 - **Tags and search:** tag characters, search by name, tags or any text inside
   a character, and filter the list by one or more tags.
+- **Avatar images:** give each character a picture. Large images are shrunk
+  automatically and stored in the character's own folder.
 - **Autosave:** edits are written to disk a moment after you stop typing.
 - **Dark mode** interface.
 
@@ -33,7 +35,6 @@ comments throughout.
 
 | Phase | What |
 |-------|------|
-| 4 | Add images as character avatars, saving it next to the character files. |
 | 5 | Export as JSON, or as plain text with a `[Header]` per section (e.g. `[Appearance]`, `[Backstory]`), with a choice of which sections to include |
 | 6 | Token counts per field and in total (an estimate, since every model counts differently) |
 | 7 | Polish and release: error handling, keyboard shortcuts, app icon, release AppImage |
@@ -47,6 +48,7 @@ Each character lives in its own folder inside the characters folder you choose:
 my-characters/
   aria-the-bard/
     character.json
+    avatar-1765000000000.webp
 ```
 
 `character.json` is plain indented JSON. Each sheet is a list of fields, which
@@ -67,6 +69,7 @@ is also how custom fields work:
     { "id": "...", "title": "Library meeting", "text": "*She looks up.*", "isDefault": true }
   ],
   "tags": ["fantasy", "bard"],
+  "avatarFileName": "avatar-1765000000000.webp",
   "createdAt": "2026-12-09T14:30:00.000Z",
   "updatedAt": "2026-12-09T14:35:12.000Z"
 }
@@ -84,6 +87,7 @@ share a name, the second folder gets a number (`aria-the-bard-2`).
 - [React](https://react.dev/) 19 and TypeScript: the interface.
 - [Sass](https://sass-lang.com/): styling.
 - [Vite](https://vite.dev/): the frontend build tool.
+- [image](https://crates.io/crates/image) (Rust): reads and shrinks avatar images.
 - [react-markdown](https://github.com/remarkjs/react-markdown): markdown
   preview for first messages. Raw HTML in the text is ignored.
 
@@ -92,7 +96,7 @@ share a name, the second folder gets a number (`aria-the-bard-2`).
 ```
 src/
   components/   the screen pieces (character list, editors, preview...)
-  hooks/        useCharacters (the character list and autosave)
+  hooks/        useCharacters (the character list and autosave), useAvatarImageUrl
   services/     code that talks to Rust, dialogs and saved settings
   data/         builds new characters with their default fields
   types/        the shape of a character and other data
@@ -100,7 +104,7 @@ src/
   styles/       Sass variables and global styles
 src-tauri/
   src/lib.rs    the Rust commands: check folder, load, save, rename and delete
-                characters,
+                characters, and import, read, copy and remove avatar images
 ```
 
 ## Development
