@@ -36,10 +36,22 @@
         }
     }
 
+    // The hint and the token totals, kept together and close under the toolbar.
+    &__notes {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: calc(-1 * #{vars.$spacing-medium}) 0 0;
+    }
+
     &__hint {
-        margin: calc(-1 * #{vars.$spacing-medium}) 0 0; // sits close under the toolbar
+        margin: 0;
         color: vars.$muted-text-color;
         font-size: 0.9rem;
+    }
+
+    &__stats {
+        margin: 0;
     }
 
     &__greetings {

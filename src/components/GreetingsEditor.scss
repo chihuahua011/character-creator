@@ -1,85 +1,93 @@
 @use "../styles/variables" as vars;
 
 .greetings-editor {
-  display: flex;
-  flex-direction: column;
-  gap: vars.$spacing-large;
-
-  &__chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: vars.$spacing-small;
-  }
-
-  &__chip {
-    background-color: vars.$panel-color;
-    color: vars.$muted-text-color;
-
-    &:hover {
-      background-color: vars.$panel-border-color;
-    }
-
-    &--selected,
-    &--selected:hover {
-      background-color: vars.$accent-color;
-      color: white;
-    }
-  }
-
-  &__empty {
-    color: vars.$muted-text-color;
-  }
-
-  &__selected {
     display: flex;
     flex-direction: column;
-    gap: vars.$spacing-medium;
-  }
+    gap: vars.$spacing-large;
 
-  &__header {
-    display: flex;
-    gap: vars.$spacing-small;
-    align-items: center;
-  }
-
-  &__title-input {
-    flex: 1;
-    padding: vars.$spacing-small vars.$spacing-medium;
-    border: 1px solid vars.$panel-border-color;
-    border-radius: vars.$border-radius;
-    background-color: vars.$panel-color;
-    color: vars.$text-color;
-    font-size: 1rem;
-
-    &:focus {
-      border-color: vars.$accent-color;
-      outline: none;
+    &__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: vars.$spacing-small;
     }
-  }
 
-  &__default-badge {
-    padding: vars.$spacing-small vars.$spacing-medium;
-    color: vars.$success-color;
-    white-space: nowrap;
-  }
+    &__chip {
+        background-color: vars.$panel-color;
+        color: vars.$muted-text-color;
 
-  // Two equal columns: the editor on the left, the preview on the right.
-  &__body {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: vars.$spacing-medium;
-    align-items: start;
-  }
+        &:hover {
+            background-color: vars.$panel-border-color;
+        }
 
-  &__column-title {
-    margin: 0 0 vars.$spacing-small;
-    font-size: 1rem;
-    color: vars.$muted-text-color;
-  }
+        &--selected,
+        &--selected:hover {
+            background-color: vars.$accent-color;
+            color: white;
+        }
+    }
 
-  &__tip {
-    margin: 0;
-    color: vars.$muted-text-color;
-    font-size: 0.9rem;
-  }
+    &__empty {
+        color: vars.$muted-text-color;
+    }
+
+    &__selected {
+        display: flex;
+        flex-direction: column;
+        gap: vars.$spacing-medium;
+    }
+
+    &__header {
+        display: flex;
+        gap: vars.$spacing-small;
+        align-items: center;
+    }
+
+    &__title-input {
+        flex: 1;
+        padding: vars.$spacing-small vars.$spacing-medium;
+        border: 1px solid vars.$panel-border-color;
+        border-radius: vars.$border-radius;
+        background-color: vars.$panel-color;
+        color: vars.$text-color;
+        font-size: 1rem;
+
+        &:focus {
+            border-color: vars.$accent-color;
+            outline: none;
+        }
+    }
+
+    &__default-badge {
+        padding: vars.$spacing-small vars.$spacing-medium;
+        color: vars.$success-color;
+        white-space: nowrap;
+    }
+
+    // Two equal columns: the editor on the left, the preview on the right.
+    &__body {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: vars.$spacing-medium;
+        align-items: start;
+    }
+
+    // Title on the left, token count on the right.
+    &__column-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        margin-bottom: vars.$spacing-small;
+    }
+
+    &__column-title {
+        margin: 0;
+        font-size: 1rem;
+        color: vars.$muted-text-color;
+    }
+
+    &__tip {
+        margin: 0;
+        color: vars.$muted-text-color;
+        font-size: 0.9rem;
+    }
 }

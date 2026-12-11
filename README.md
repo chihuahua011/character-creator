@@ -32,6 +32,9 @@ comments throughout.
   message as ready-to-copy text. Choose plain text (a `[Header]` per field) or
   JSON, copy each part on its own or everything at once. Empty fields are left
   out, and greetings are copied as the raw markdown you typed.
+- **Token estimates:** every field, every sheet and every greeting shows an
+  approximate token count, and the Export tab shows the size of the text that
+  is copied. These are estimates, since every chatbot counts differently.
 - **Autosave:** edits are written to disk a moment after you stop typing.
 - **Dark mode** interface.
 
@@ -39,8 +42,9 @@ comments throughout.
 
 | Phase | What |
 |-------|------|
-| 6 | Token counts per field and in total (an estimate, since every model counts differently) |
-| 7 | Polish and release: error handling, keyboard shortcuts, app icon, release AppImage |
+| 7 | Reorder the fields of a sheet. The new order is saved with the character as soon as you move a field, and the Export tab follows it |
+| 8 | Rename the built-in fields too. The new names are stored in the character's file and used in the export |
+| 9 | Polish and release: error handling, keyboard shortcuts, app icon, release AppImage |
 | Later | Export to files, version history (snapshots with restore), import of existing character cards |
 
 ## How characters are stored

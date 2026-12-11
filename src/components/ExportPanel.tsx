@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { ExportFormat, formatContextSheet, formatEverything, formatPersonalitySheet, getFilledGreetings } from "../utils/exportFormatters";
 import type { Character } from "../types/character";
+import { countApproximateTokens } from "../utils/tokenCounter";
 import CopyButton from "./CopyButton";
 import ExportBlock from "./ExportBlock";
 import MarkdownPreview from "./MarkdownPreview";
+import TokenCount from "./TokenCount";
 import "./ExportPanel.scss";
 
 interface ExportPanelProps {
@@ -20,6 +22,12 @@ function ExportPanel({ character }: ExportPanelProps) {
     const contextText = formatContextSheet(character, exportFormat);
     const everythingText = formatEverything(character, exportFormat);
     const filledGreetings = getFilledGreetings(character);
+
+    // Estimated sizes of the text that gets copied (so they include the
+    // [Headers] or the JSON punctuation).
+    const sheetsTokenCount =
+        countApproximateTokens(personalityText) + countApproximateTokens(contextText);
+    const everythingTokenCount = countApproximateTokens(everythingText);
 
     function getFormatButtonClassName(format: ExportFormat): string {
         return format === exportFormat
@@ -61,9 +69,17 @@ function ExportPanel({ character }: ExportPanelProps) {
                 />
             </div>
 
-            <p className="export-panel__hint">
-                Empty fields are left out. Greetings are always copied as the raw markdown you typed.
-            </p>
+            <div className="export-panel__notes">
+                <p className="export-panel__hint">
+                    Empty fields are left out. Greetings are always copied as the raw markdown you typed.
+                    Token counts are estimates of the text that is copied.
+                </p>
+                <p className="export-panel__stats">
+                    <TokenCount label="Personality + Context:" count={sheetsTokenCount} />
+                    {" · "}
+                    <TokenCount label="Everything:" count={everythingTokenCount} />
+                </p>
+            </div>
 
             <ExportBlock title="Personality sheet" textToCopy={personalityText}>
                 {renderTextOrEmptyNote(personalityText)}
