@@ -32,6 +32,9 @@ comments throughout.
   message as ready-to-copy text. Choose plain text (a `[Header]` per field) or
   JSON, copy each part on its own or everything at once. Empty fields are left
   out, and greetings are copied as the raw markdown you typed.
+- **Reorderable fields:** move the fields of the Personality and Context sheets
+  by dragging a field's handle or with its up and down buttons. The new order is
+  saved with the character and the Export tab follows it.
 - **Token estimates:** every field, every sheet and every greeting shows an
   approximate token count, and the Export tab shows the size of the text that
   is copied. These are estimates, since every chatbot counts differently.
@@ -42,7 +45,6 @@ comments throughout.
 
 | Phase | What |
 |-------|------|
-| 7 | Reorder the fields of a sheet. The new order is saved with the character as soon as you move a field, and the Export tab follows it |
 | 8 | Rename the built-in fields too. The new names are stored in the character's file and used in the export |
 | 9 | Polish and release: error handling, keyboard shortcuts, app icon, release AppImage |
 | Later | Export to files, version history (snapshots with restore), import of existing character cards |
@@ -95,6 +97,7 @@ share a name, the second folder gets a number (`aria-the-bard-2`).
 - [Sass](https://sass-lang.com/): styling.
 - [Vite](https://vite.dev/): the frontend build tool.
 - [image](https://crates.io/crates/image) (Rust): reads and shrinks avatar images.
+- [dnd-kit](https://dndkit.com/): drag-and-drop for reordering fields.
 - [react-markdown](https://github.com/remarkjs/react-markdown): markdown
   preview for first messages. Raw HTML in the text is ignored.
 

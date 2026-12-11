@@ -1,0 +1,57 @@
+@use "../styles/variables" as vars;
+
+.sortable-field-item {
+    display: flex;
+    gap: vars.$spacing-small;
+    position: relative;
+    border-radius: vars.$border-radius;
+
+    // While being dragged the field floats above the others.
+    &--dragging {
+        z-index: 10;
+        background-color: vars.$background-color;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+        opacity: 0.95;
+    }
+
+    // The column of three small buttons on the left.
+    &__rail {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        align-items: center;
+        padding-top: 2px;
+    }
+
+    // The global button style is a big purple button, so these three
+    // start by undoing it.
+    &__button {
+        width: 28px;
+        padding: 2px 0;
+        background-color: transparent;
+        color: vars.$muted-text-color;
+        font-size: 0.8rem;
+        line-height: 1.2;
+
+        &:hover:not(:disabled) {
+            background-color: vars.$panel-border-color;
+            color: vars.$text-color;
+        }
+    }
+
+    &__handle {
+        cursor: grab;
+        touch-action: none; // lets the drag work without the page scrolling instead
+
+        &:active {
+            cursor: grabbing;
+        }
+    }
+
+    // flex: 1 makes the field take all the width next to the rail.
+    // min-width: 0 lets long text wrap instead of stretching the layout.
+    &__content {
+        flex: 1;
+        min-width: 0;
+    }
+}
