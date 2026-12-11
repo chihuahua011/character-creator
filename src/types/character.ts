@@ -31,6 +31,8 @@ export interface Character {
     contextFields: CharacterField[];
     greetings: Greeting[];
     tags: string[];
+  // Name of the picture file inside the character's folder, or null if there is none.
+  avatarFileName: string | null;
     // Dates are stored as text such as "2026-12-09T14:30:00.000Z"
     createdAt: string;
     updatedAt: string;

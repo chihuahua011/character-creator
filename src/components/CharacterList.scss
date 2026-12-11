@@ -64,6 +64,9 @@
   }
 
   &__item {
+    display: flex;
+    gap: 10px;
+    align-items: center;
     width: 100%;
     background-color: transparent;
     color: vars.$text-color;
@@ -78,5 +81,12 @@
       background-color: vars.$accent-color;
       color: white;
     }
+  }
+
+  // Long names are cut off with "..." instead of pushing the avatar around.
+  &__item-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }

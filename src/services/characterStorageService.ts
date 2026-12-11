@@ -27,69 +27,87 @@ function looksLikeCharacter(value: unknown): value is Character {
     );
 }
 
-export async function loadAllCharacters(charactersFolderPath: string): Promise<LoadedCharacter[]> {
-  const characterFiles = await invoke<LoadedCharacterFile[]>("load_character_files", {
-    charactersFolder: charactersFolderPath,
-  });
+export async function loadAllCharacters(
+    charactersFolderPath: string,
+): Promise<LoadedCharacter[]> {
+    const characterFiles = await invoke<LoadedCharacterFile[]>(
+        "load_character_files",
+        {
+            charactersFolder: charactersFolderPath,
+        },
+    );
 
-  const loadedCharacters: LoadedCharacter[] = [];
+    const loadedCharacters: LoadedCharacter[] = [];
 
-  for (const characterFile of characterFiles) {
-    try {
-      const parsedJson: unknown = JSON.parse(characterFile.jsonText);
+    for (const characterFile of characterFiles) {
+        try {
+            const parsedJson: unknown = JSON.parse(characterFile.jsonText);
 
-      if (looksLikeCharacter(parsedJson)) {
-        loadedCharacters.push({ folderName: characterFile.folderName, character: parsedJson });
-      } else {
-        console.warn(`Skipping "${characterFile.folderName}": it is not a valid character file.`);
-      }
-    } catch (error) {
-      // One broken file should not stop all the other characters from loading.
-      console.warn(`Skipping "${characterFile.folderName}": its JSON is broken.`, error);
+            if (looksLikeCharacter(parsedJson)) {
+                loadedCharacters.push({
+                    folderName: characterFile.folderName,
+                    // Files saved before avatars existed have no avatarFileName at all.
+                    // The "?? null" gives them the "no avatar" value.
+                    character: {
+                        ...parsedJson,
+                        avatarFileName: parsedJson.avatarFileName ?? null,
+                    },
+                });
+            } else {
+                console.warn(
+                    `Skipping "${characterFile.folderName}": it is not a valid character file.`,
+                );
+            }
+        } catch (error) {
+            // One broken file should not stop all the other characters from loading.
+            console.warn(
+                `Skipping "${characterFile.folderName}": its JSON is broken.`,
+                error,
+            );
+        }
     }
-  }
 
-  // Alphabetical, ignoring upper/lower case.
-  loadedCharacters.sort((first, second) =>
-    first.character.name.localeCompare(second.character.name),
-  );
+    // Alphabetical, ignoring upper/lower case.
+    loadedCharacters.sort((first, second) =>
+        first.character.name.localeCompare(second.character.name),
+    );
 
-  return loadedCharacters;
+    return loadedCharacters;
 }
 
 export async function saveCharacter(
-  charactersFolderPath: string,
-  folderName: string,
-  character: Character,
+    charactersFolderPath: string,
+    folderName: string,
+    character: Character,
 ): Promise<void> {
-  // The 2 makes the file indented, so it is pleasant to read and edit by hand.
-  const jsonText = JSON.stringify(character, null, 2);
+    // The 2 makes the file indented, so it is pleasant to read and edit by hand.
+    const jsonText = JSON.stringify(character, null, 2);
 
-  await invoke("save_character_file", {
-    charactersFolder: charactersFolderPath,
-    folderName,
-    jsonText,
-  });
+    await invoke("save_character_file", {
+        charactersFolder: charactersFolderPath,
+        folderName,
+        jsonText,
+    });
 }
 
 export async function deleteCharacterFolder(
-  charactersFolderPath: string,
-  folderName: string,
+    charactersFolderPath: string,
+    folderName: string,
 ): Promise<void> {
-  await invoke("delete_character_folder", {
-    charactersFolder: charactersFolderPath,
-    folderName,
-  });
+    await invoke("delete_character_folder", {
+        charactersFolder: charactersFolderPath,
+        folderName,
+    });
 }
 // Moves a character's folder to a new name. The files inside stay untouched.
 export async function renameCharacterFolder(
-  charactersFolderPath: string,
-  oldFolderName: string,
-  newFolderName: string,
+    charactersFolderPath: string,
+    oldFolderName: string,
+    newFolderName: string,
 ): Promise<void> {
-  await invoke("rename_character_folder", {
-    charactersFolder: charactersFolderPath,
-    oldFolderName,
-    newFolderName,
-  });
+    await invoke("rename_character_folder", {
+        charactersFolder: charactersFolderPath,
+        oldFolderName,
+        newFolderName,
+    });
 }

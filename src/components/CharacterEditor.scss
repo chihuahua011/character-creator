@@ -8,6 +8,38 @@
 
   &__header {
     display: flex;
+    gap: vars.$spacing-large;
+    align-items: flex-start;
+  }
+
+  // The avatar picture with its two small buttons underneath.
+  &__avatar {
+    display: flex;
+    flex-direction: column;
+    gap: vars.$spacing-small;
+    align-items: center;
+  }
+
+  &__avatar-buttons {
+    display: flex;
+    gap: 4px;
+  }
+
+  &__small-button {
+    padding: 4px 10px;
+    font-size: 0.8rem;
+  }
+
+  // Name row on top, tags underneath.
+  &__identity {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: vars.$spacing-medium;
+  }
+
+  &__name-row {
+    display: flex;
     gap: vars.$spacing-small;
     align-items: center;
   }

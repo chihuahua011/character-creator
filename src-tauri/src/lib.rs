@@ -1,9 +1,12 @@
 use serde::Serialize;
 use std::fs;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 // Every character lives in its own folder and keeps its data in a file with this name.
 const CHARACTER_FILE_NAME: &str = "character.json";
+
+// Avatars are shrunk so that neither side is longer than this many pixels.
+const AVATAR_MAX_SIDE_IN_PIXELS: u32 = 512;
 
 // The answer we send back to the screen (the TypeScript side).
 // `rename_all = "camelCase"` turns `is_usable` into `isUsable`, because Rust
@@ -182,6 +185,141 @@ fn rename_character_folder(
         .map_err(|error| format!("Could not rename the character folder: {error}"))
 }
 
+// Finds the folder of an existing character, or explains why it cannot.
+fn find_character_folder(characters_folder: &str, folder_name: &str) -> Result<PathBuf, String> {
+    if !is_safe_folder_name(folder_name) {
+        return Err("That is not a valid folder name.".to_string());
+    }
+
+    let character_folder = Path::new(characters_folder).join(folder_name);
+    if !character_folder.join(CHARACTER_FILE_NAME).is_file() {
+        return Err("This folder does not contain a character.".to_string());
+    }
+
+    Ok(character_folder)
+}
+
+// Avatar files are always called "avatar-<number>.webp". Checking the name
+// keeps the screen from asking us to read or delete any other file.
+fn is_safe_avatar_file_name(file_name: &str) -> bool {
+    is_safe_folder_name(file_name) && file_name.starts_with("avatar-") && file_name.ends_with(".webp")
+}
+
+// Deletes every avatar file in a character folder.
+fn delete_avatar_files(character_folder: &Path) {
+    let Ok(entries) = fs::read_dir(character_folder) else {
+        return;
+    };
+
+    // `.flatten()` skips the entries that could not be read.
+    for entry in entries.flatten() {
+        let file_name = entry.file_name().to_string_lossy().to_string();
+        if is_safe_avatar_file_name(&file_name) {
+            let _ = fs::remove_file(entry.path());
+        }
+    }
+}
+
+// Takes the image the user picked, shrinks it if it is large, and stores it
+// inside the character's folder. Returns the name of the new avatar file.
+#[tauri::command]
+fn import_avatar_image(
+    characters_folder: String,
+    folder_name: String,
+    source_image_path: String,
+) -> Result<String, String> {
+    let character_folder = find_character_folder(&characters_folder, &folder_name)?;
+
+    let source_image = image::open(&source_image_path)
+        .map_err(|error| format!("Could not open the image: {error}"))?;
+
+    // Only ever shrink. A small image stays as it is instead of becoming blurry.
+    let is_too_large = source_image.width() > AVATAR_MAX_SIDE_IN_PIXELS
+        || source_image.height() > AVATAR_MAX_SIDE_IN_PIXELS;
+    let avatar_image = if is_too_large {
+        source_image.thumbnail(AVATAR_MAX_SIDE_IN_PIXELS, AVATAR_MAX_SIDE_IN_PIXELS)
+    } else {
+        source_image
+    };
+
+    // The current time in milliseconds makes every avatar file name different.
+    // That way the screen notices a changed avatar instead of showing a cached one.
+    let milliseconds_since_1970 = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map(|duration| duration.as_millis())
+        .unwrap_or(0);
+    let avatar_file_name = format!("avatar-{milliseconds_since_1970}.webp");
+
+    // The image opened successfully, so it is now safe to remove the old avatar.
+    delete_avatar_files(&character_folder);
+
+    avatar_image
+        .save(character_folder.join(&avatar_file_name))
+        .map_err(|error| format!("Could not save the avatar: {error}"))?;
+
+    Ok(avatar_file_name)
+}
+
+// Sends the raw bytes of an avatar file to the screen, which turns them into a picture.
+// `tauri::ipc::Response` sends bytes directly instead of as a slow list of numbers.
+#[tauri::command]
+fn read_avatar_image(
+    characters_folder: String,
+    folder_name: String,
+    avatar_file_name: String,
+) -> Result<tauri::ipc::Response, String> {
+    let character_folder = find_character_folder(&characters_folder, &folder_name)?;
+
+    if !is_safe_avatar_file_name(&avatar_file_name) {
+        return Err("That is not a valid avatar file name.".to_string());
+    }
+
+    let image_bytes = fs::read(character_folder.join(&avatar_file_name))
+        .map_err(|error| format!("Could not read the avatar: {error}"))?;
+
+    Ok(tauri::ipc::Response::new(image_bytes))
+}
+
+#[tauri::command]
+fn remove_avatar_image(
+    characters_folder: String,
+    folder_name: String,
+    avatar_file_name: String,
+) -> Result<(), String> {
+    let character_folder = find_character_folder(&characters_folder, &folder_name)?;
+
+    if !is_safe_avatar_file_name(&avatar_file_name) {
+        return Err("That is not a valid avatar file name.".to_string());
+    }
+
+    // A file that is already gone is fine: the goal ("no avatar") is reached.
+    match fs::remove_file(character_folder.join(&avatar_file_name)) {
+        Ok(()) => Ok(()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(error) => Err(format!("Could not remove the avatar: {error}")),
+    }
+}
+
+// Used when duplicating a character: copies the avatar into the new folder.
+#[tauri::command]
+fn copy_avatar_image(
+    characters_folder: String,
+    source_folder_name: String,
+    target_folder_name: String,
+    avatar_file_name: String,
+) -> Result<(), String> {
+    let source_folder = find_character_folder(&characters_folder, &source_folder_name)?;
+    let target_folder = find_character_folder(&characters_folder, &target_folder_name)?;
+
+    if !is_safe_avatar_file_name(&avatar_file_name) {
+        return Err("That is not a valid avatar file name.".to_string());
+    }
+
+    fs::copy(source_folder.join(&avatar_file_name), target_folder.join(&avatar_file_name))
+        .map(|_bytes_copied| ())
+        .map_err(|error| format!("Could not copy the avatar: {error}"))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -194,7 +332,11 @@ pub fn run() {
             load_character_files,
             save_character_file,
             delete_character_folder,
-            rename_character_folder
+            rename_character_folder,
+            import_avatar_image,
+            read_avatar_image,
+            remove_avatar_image,
+            copy_avatar_image
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

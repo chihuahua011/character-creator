@@ -36,6 +36,8 @@ function App() {
     deleteCharacter,
     updateCharacter,
     renameFolderToMatchName,
+    chooseAvatarImage,
+    removeAvatar,
   } = useCharacters(usableFolderPath);
 
   // Everything below is worked out from the data on every render, so it can
@@ -128,6 +130,8 @@ function App() {
 
     return (
       <CharacterEditor
+        charactersFolderPath={usableFolderPath}
+        folderName={folderName}
         // The key must stay the same when the folder is renamed, otherwise React
         // would treat it as a new editor and reset the open tab. createdAt never changes.
         key={character.createdAt}
@@ -135,6 +139,8 @@ function App() {
         onNameChanged={(newName) => updateCharacter(folderName, { name: newName })}
         onNameEditingFinished={() => renameFolderToMatchName(folderName)}
         onTagsChanged={(newTags) => updateCharacter(folderName, { tags: newTags })}
+        onChooseAvatarClicked={() => chooseAvatarImage(folderName)}
+        onRemoveAvatarClicked={() => removeAvatar(folderName)}
         onPersonalityFieldsChanged={(newFields) =>
           updateCharacter(folderName, { personalityFields: newFields })
         }
@@ -157,6 +163,7 @@ function App() {
 
         {usableFolderPath !== null && (
           <CharacterList
+            charactersFolderPath={usableFolderPath}
             characters={visibleCharacters}
             selectedFolderName={selectedCharacter?.folderName ?? null}
             onCharacterSelected={selectCharacter}

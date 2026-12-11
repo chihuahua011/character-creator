@@ -1,0 +1,16 @@
+@use "../styles/variables" as vars;
+
+.avatar-image {
+  flex-shrink: 0; // never squeeze the picture when the row gets narrow
+  border-radius: 50%;
+  object-fit: cover; // fill the circle and crop the extra, never stretch
+
+  &--placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: vars.$panel-border-color;
+    color: vars.$muted-text-color;
+    font-weight: bold;
+  }
+}
