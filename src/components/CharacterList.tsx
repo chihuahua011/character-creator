@@ -17,6 +17,10 @@ interface CharacterListProps {
     activeTags: string[];
     onTagToggled: (tag: string) => void;
     onClearFiltersClicked: () => void;
+
+    // Only filled while autosave is off: characters with edits not saved yet.
+    unsavedFolderNames: string[];
+    onSaveAllClicked: () => void;
 }
 
 function CharacterList({
@@ -31,6 +35,8 @@ function CharacterList({
     activeTags,
     onTagToggled,
     onClearFiltersClicked,
+    unsavedFolderNames,
+    onSaveAllClicked,
 }: CharacterListProps) {
     const isFilterActive = searchText.trim() !== "" || activeTags.length > 0;
 
@@ -70,6 +76,12 @@ function CharacterList({
                     onClick={onClearFiltersClicked}
                 >
                     Clear search and filters
+                </button>
+            )}
+
+            {unsavedFolderNames.length > 0 && (
+                <button onClick={onSaveAllClicked}>
+                    Save all ({unsavedFolderNames.length})
                 </button>
             )}
 
@@ -115,6 +127,17 @@ function CharacterList({
                                     {loadedCharacter.character.name ||
                                         "(unnamed)"}
                                 </span>
+                                {unsavedFolderNames.includes(
+                                    loadedCharacter.folderName,
+                                ) && (
+                                    <span
+                                        className="character-list__unsaved-dot"
+                                        title="Unsaved changes"
+                                        aria-label="Unsaved changes"
+                                    >
+                                        ●
+                                    </span>
+                                )}
                             </button>
                         </li>
                     );

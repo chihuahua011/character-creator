@@ -3,8 +3,12 @@ import { useEffect, useState } from "react";
 import CharacterEditor from "./components/CharacterEditor";
 import CharacterList from "./components/CharacterList";
 import FolderSetupPanel from "./components/FolderSetupPanel";
+import SettingsPage from "./components/SettingsPage";
+import { SettingsContext } from "./contexts/SettingsContext";
 import { useCharacters } from "./hooks/useCharacters";
+import { useSavedSettings } from "./hooks/useSavedSettings";
 import { characterMatchesFilters, collectAllTags } from "./utils/characterFilter";
+import { sortCharacters } from "./utils/characterSort";
 import {
   askUserToPickFolder,
   checkFolder,
@@ -12,19 +16,35 @@ import {
   saveFolderPath,
 } from "./services/charactersFolderService";
 import { askUserToConfirm } from "./services/dialogService";
+import {
+  loadCustomSettingsFolderPath,
+  readSettingsFileText,
+  saveCustomSettingsFolderPath,
+  writeSettings,
+} from "./services/settingsService";
+import type { SettingsFormValues } from "./types/appSettings";
 import type { FolderCheckResult } from "./types/folderCheckResult";
 import "./App.scss";
 
 function App() {
   const [charactersFolderPath, setCharactersFolderPath] = useState<string | null>(null);
   const [folderCheckResult, setFolderCheckResult] = useState<FolderCheckResult | null>(null);
-  const [isFolderSettingsOpen, setIsFolderSettingsOpen] = useState(false);
+  // A folder chosen just for the settings file. null means: use the characters folder.
+  const [customSettingsFolderPath, setCustomSettingsFolderPath] = useState<string | null>(
+    loadCustomSettingsFolderPath,
+  );
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [hasUnsavedSettingsChanges, setHasUnsavedSettingsChanges] = useState(false);
   const [appVersion, setAppVersion] = useState<string | null>(null);
   const [searchText, setSearchText] = useState("");
   const [selectedFilterTags, setSelectedFilterTags] = useState<string[]>([]);
 
   // Only a folder that passed the check counts as usable.
   const usableFolderPath = folderCheckResult?.isUsable ? charactersFolderPath : null;
+
+  // The settings file is read from its own folder, or else from the characters folder.
+  const settingsFolderPath = customSettingsFolderPath ?? usableFolderPath;
+  const { settings, settingsLoadError, applySettings } = useSavedSettings(settingsFolderPath);
 
   const {
     characters,
@@ -38,7 +58,13 @@ function App() {
     renameFolderToMatchName,
     chooseAvatarImage,
     removeAvatar,
-  } = useCharacters(usableFolderPath);
+    unsavedFolderNames,
+    saveCharacterNow,
+    saveAllUnsavedCharacters,
+  } = useCharacters(usableFolderPath, {
+    isAutosaveEnabled: settings.isAutosaveEnabled,
+    autosaveDelayMilliseconds: settings.autosaveDelaySeconds * 1000,
+  });
 
   // Everything below is worked out from the data on every render, so it can
   // never get out of date: nothing needs to be "kept in sync".
@@ -47,8 +73,11 @@ function App() {
   // A tag filter only counts while some character still uses that tag.
   const activeFilterTags = selectedFilterTags.filter((tag) => availableTags.includes(tag));
 
-  const visibleCharacters = characters.filter((loadedCharacter) =>
-    characterMatchesFilters(loadedCharacter.character, searchText, activeFilterTags),
+  const visibleCharacters = sortCharacters(
+    characters.filter((loadedCharacter) =>
+      characterMatchesFilters(loadedCharacter.character, searchText, activeFilterTags),
+    ),
+    settings.characterSortOrder,
   );
 
   function handleTagToggled(tag: string) {
@@ -84,6 +113,27 @@ function App() {
     restoreSavedFolder();
   }, []);
 
+  // Ctrl+S saves the open character. It only does something while autosave is
+  // off, but the key is always claimed so the browser's own "save page" window
+  // never appears.
+  useEffect(() => {
+    function handleKeyDown(event: KeyboardEvent) {
+      const isSaveShortcut = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s";
+      if (!isSaveShortcut) {
+        return;
+      }
+
+      event.preventDefault();
+      if (!settings.isAutosaveEnabled && !isSettingsOpen && selectedCharacter !== null) {
+        saveCharacterNow(selectedCharacter.folderName);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    // Removes the listener when the effect runs again, so there is only ever one.
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  });
+
   async function handleChooseFolderClicked() {
     const chosenFolderPath = await askUserToPickFolder();
     if (chosenFolderPath === null) {
@@ -96,14 +146,106 @@ function App() {
     if (checkResult.isUsable) {
       setCharactersFolderPath(chosenFolderPath);
       saveFolderPath(chosenFolderPath);
-      setIsFolderSettingsOpen(false);
+    }
+  }
+
+  // Called by the settings page. Resolves to an error message, or to null when
+  // everything was saved and applied. Nothing is applied unless the file was written.
+  async function handleSaveSettings(newValues: SettingsFormValues): Promise<string | null> {
+    const { charactersFolderPath: newCharactersFolderPath } = newValues;
+    const newSettingsFolderPath = newValues.customSettingsFolderPath ?? newCharactersFolderPath;
+    if (newCharactersFolderPath === null || newSettingsFolderPath === null) {
+      return "Choose a characters folder first.";
+    }
+
+    // Unsaved edits live only in memory. Pointing the app at another folder drops them.
+    if (newCharactersFolderPath !== charactersFolderPath && unsavedFolderNames.length > 0) {
+      const userConfirmed = await askUserToConfirm(
+        "Some characters have unsaved changes, and they will be lost if you change the characters folder. Continue?",
+      );
+      if (!userConfirmed) {
+        return "Saving was cancelled.";
+      }
+    }
+
+    try {
+      // Never silently replace a settings file that already exists elsewhere.
+      if (newSettingsFolderPath !== settingsFolderPath) {
+        const existingFileText = await readSettingsFileText(newSettingsFolderPath);
+        if (existingFileText !== null) {
+          const userConfirmed = await askUserToConfirm(
+            `There is already a settings file in "${newSettingsFolderPath}". Replace it with your current settings?`,
+          );
+          if (!userConfirmed) {
+            return "Saving was cancelled.";
+          }
+        }
+      }
+
+      await writeSettings(newSettingsFolderPath, newValues.settings);
+    } catch (error) {
+      return `Could not save the settings: ${String(error)}`;
+    }
+
+    // The file is written, so now the new values can be used and remembered.
+    saveFolderPath(newCharactersFolderPath);
+    saveCustomSettingsFolderPath(newValues.customSettingsFolderPath);
+    setCharactersFolderPath(newCharactersFolderPath);
+    setFolderCheckResult({
+      isUsable: true,
+      message: "Folder is ready to use.",
+    });
+    setCustomSettingsFolderPath(newValues.customSettingsFolderPath);
+    applySettings(newValues.settings);
+    return null;
+  }
+
+  // Leaving the settings page with unsaved changes asks first.
+  // Resolves to false when the user decided to stay.
+  async function leaveSettingsIfAllowed(): Promise<boolean> {
+    if (!isSettingsOpen) {
+      return true;
+    }
+
+    if (hasUnsavedSettingsChanges) {
+      const userConfirmed = await askUserToConfirm(
+        "You have unsaved settings changes. Discard them?",
+      );
+      if (!userConfirmed) {
+        return false;
+      }
+    }
+
+    setIsSettingsOpen(false);
+    return true;
+  }
+
+  async function handleSettingsButtonClicked() {
+    if (isSettingsOpen) {
+      await leaveSettingsIfAllowed();
+    } else {
+      setIsSettingsOpen(true);
+    }
+  }
+
+  async function handleCharacterSelected(folderName: string) {
+    if (await leaveSettingsIfAllowed()) {
+      selectCharacter(folderName);
+    }
+  }
+
+  async function handleNewCharacterClicked() {
+    if (await leaveSettingsIfAllowed()) {
+      createCharacter();
     }
   }
 
   async function handleDeleteClicked(folderName: string, characterName: string) {
-    const userConfirmed = await askUserToConfirm(
-      `Delete "${characterName}" and all of its files? This cannot be undone.`,
-    );
+    const userConfirmed =
+      !settings.confirmBeforeDeleting ||
+      (await askUserToConfirm(
+        `Delete "${characterName}" and all of its files? This cannot be undone.`,
+      ));
 
     if (userConfirmed) {
       await deleteCharacter(folderName);
@@ -112,7 +254,23 @@ function App() {
 
   // The main area shows one of three things.
   function renderMainArea() {
-    if (usableFolderPath === null || isFolderSettingsOpen) {
+    if (isSettingsOpen) {
+      return (
+        <SettingsPage
+          appliedValues={{
+            settings,
+            charactersFolderPath,
+            customSettingsFolderPath,
+          }}
+          settingsLoadError={settingsLoadError}
+          onSave={handleSaveSettings}
+          onCloseClicked={leaveSettingsIfAllowed}
+          onHasUnsavedChangesChanged={setHasUnsavedSettingsChanges}
+        />
+      );
+    }
+
+    if (usableFolderPath === null) {
       return (
         <FolderSetupPanel
           charactersFolderPath={charactersFolderPath}
@@ -150,6 +308,8 @@ function App() {
         onGreetingsChanged={(newGreetings) =>
           updateCharacter(folderName, { greetings: newGreetings })
         }
+        hasUnsavedChanges={unsavedFolderNames.includes(folderName)}
+        onSaveClicked={() => saveCharacterNow(folderName)}
         onDuplicateClicked={() => duplicateCharacter(folderName)}
         onDeleteClicked={() => handleDeleteClicked(folderName, character.name)}
       />
@@ -166,22 +326,24 @@ function App() {
             charactersFolderPath={usableFolderPath}
             characters={visibleCharacters}
             selectedFolderName={selectedCharacter?.folderName ?? null}
-            onCharacterSelected={selectCharacter}
-            onNewCharacterClicked={createCharacter}
+            onCharacterSelected={handleCharacterSelected}
+            onNewCharacterClicked={handleNewCharacterClicked}
             searchText={searchText}
             onSearchTextChanged={setSearchText}
             availableTags={availableTags}
             activeTags={activeFilterTags}
             onTagToggled={handleTagToggled}
             onClearFiltersClicked={handleClearFiltersClicked}
+            unsavedFolderNames={unsavedFolderNames}
+            onSaveAllClicked={saveAllUnsavedCharacters}
           />
         )}
 
         <button
-          className="button-secondary app-layout__folder-button"
-          onClick={() => setIsFolderSettingsOpen(!isFolderSettingsOpen)}
+          className="button-secondary app-layout__settings-button"
+          onClick={handleSettingsButtonClicked}
         >
-          Characters folder
+          Settings
         </button>
 
         {appVersion !== null && <p className="app-layout__version">Version {appVersion}</p>}
@@ -189,7 +351,7 @@ function App() {
 
       <main className="app-layout__content">
         {errorMessage !== null && <p className="app-layout__error">{errorMessage}</p>}
-        {renderMainArea()}
+        <SettingsContext.Provider value={settings}>{renderMainArea()}</SettingsContext.Provider>
       </main>
     </div>
   );

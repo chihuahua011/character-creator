@@ -1,86 +1,97 @@
 @use "../styles/variables" as vars;
 
 .character-editor {
-  display: flex;
-  flex-direction: column;
-  gap: vars.$spacing-large;
-  max-width: 1100px;
-
-  &__header {
     display: flex;
+    flex-direction: column;
     gap: vars.$spacing-large;
-    align-items: flex-start;
-  }
+    max-width: 1100px;
 
-  // The avatar picture with its two small buttons underneath.
-  &__avatar {
-    display: flex;
-    flex-direction: column;
-    gap: vars.$spacing-small;
-    align-items: center;
-  }
-
-  &__avatar-buttons {
-    display: flex;
-    gap: 4px;
-  }
-
-  &__small-button {
-    padding: 4px 10px;
-    font-size: 0.8rem;
-  }
-
-  // Name row on top, tags underneath.
-  &__identity {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: vars.$spacing-medium;
-  }
-
-  &__name-row {
-    display: flex;
-    gap: vars.$spacing-small;
-    align-items: center;
-  }
-
-  &__name-input {
-    flex: 1;
-    padding: vars.$spacing-small vars.$spacing-medium;
-    border: 1px solid vars.$panel-border-color;
-    border-radius: vars.$border-radius;
-    background-color: vars.$panel-color;
-    color: vars.$text-color;
-    font-size: 1.5rem;
-    font-weight: bold;
-
-    &:focus {
-      border-color: vars.$accent-color;
-      outline: none;
-    }
-  }
-
-  &__tabs {
-    display: flex;
-    gap: vars.$spacing-small;
-    border-bottom: 1px solid vars.$panel-border-color;
-  }
-
-  // The tabs are buttons, so we first undo the default accent-colored look.
-  &__tab {
-    border-radius: vars.$border-radius vars.$border-radius 0 0;
-    background-color: transparent;
-    color: vars.$muted-text-color;
-
-    &:hover {
-      background-color: vars.$panel-border-color;
+    &__header {
+        display: flex;
+        gap: vars.$spacing-large;
+        align-items: flex-start;
     }
 
-    &--active,
-    &--active:hover {
-      background-color: vars.$panel-color;
-      color: vars.$text-color;
-      box-shadow: inset 0 -2px 0 vars.$accent-color;
+    // The avatar picture with its two small buttons underneath.
+    &__avatar {
+        display: flex;
+        flex-direction: column;
+        gap: vars.$spacing-small;
+        align-items: center;
     }
-  }
+
+    &__avatar-buttons {
+        display: flex;
+        gap: 4px;
+    }
+
+    &__small-button {
+        padding: 4px 10px;
+        font-size: 0.8rem;
+    }
+
+    // Name row on top, tags underneath.
+    &__identity {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        gap: vars.$spacing-medium;
+    }
+
+    &__name-row {
+        display: flex;
+        gap: vars.$spacing-small;
+        align-items: center;
+    }
+
+    // Shown next to the Save button while autosave is off.
+    &__save-status {
+        color: vars.$muted-text-color;
+        font-size: 0.85rem;
+        white-space: nowrap;
+
+        &--unsaved {
+            color: vars.$unsaved-color;
+        }
+    }
+
+    &__name-input {
+        flex: 1;
+        padding: vars.$spacing-small vars.$spacing-medium;
+        border: 1px solid vars.$panel-border-color;
+        border-radius: vars.$border-radius;
+        background-color: vars.$panel-color;
+        color: vars.$text-color;
+        font-size: 1.5rem;
+        font-weight: bold;
+
+        &:focus {
+            border-color: vars.$accent-color;
+            outline: none;
+        }
+    }
+
+    &__tabs {
+        display: flex;
+        gap: vars.$spacing-small;
+        border-bottom: 1px solid vars.$panel-border-color;
+    }
+
+    // The tabs are buttons, so we first undo the default accent-colored look.
+    &__tab {
+        border-radius: vars.$border-radius vars.$border-radius 0 0;
+        background-color: transparent;
+        color: vars.$muted-text-color;
+
+        &:hover {
+            background-color: vars.$panel-border-color;
+        }
+
+        &--active,
+        &--active:hover {
+            background-color: vars.$panel-color;
+            color: vars.$text-color;
+            box-shadow: inset 0 -2px 0 vars.$accent-color;
+        }
+    }
 }

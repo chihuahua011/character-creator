@@ -1,92 +1,99 @@
 @use "../styles/variables" as vars;
 
 .character-list {
-  display: flex;
-  flex: 1; // take all the free space in the sidebar...
-  flex-direction: column;
-  gap: vars.$spacing-medium;
-  min-height: 0; // ...and let the list inside scroll instead of growing the page
-
-  &__search {
-    width: 100%;
-    padding: vars.$spacing-small vars.$spacing-medium;
-    border: 1px solid vars.$panel-border-color;
-    border-radius: vars.$border-radius;
-    background-color: vars.$background-color;
-    color: vars.$text-color;
-    font-size: 1rem;
-
-    &:focus {
-      border-color: vars.$accent-color;
-      outline: none;
-    }
-  }
-
-  &__tags {
     display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-    max-height: 120px; // many tags scroll instead of pushing the list away
-    overflow-y: auto;
-  }
-
-  &__tag {
-    padding: 2px 10px;
-    border-radius: 999px;
-    background-color: vars.$panel-border-color;
-    color: vars.$muted-text-color;
-    font-size: 0.85rem;
-
-    &:hover {
-      background-color: vars.$secondary-hover-color;
-    }
-
-    &--active,
-    &--active:hover {
-      background-color: vars.$accent-color;
-      color: white;
-    }
-  }
-
-  &__empty {
-    margin: 0;
-    color: vars.$muted-text-color;
-  }
-
-  &__items {
-    display: flex;
+    flex: 1; // take all the free space in the sidebar...
     flex-direction: column;
-    gap: 4px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    overflow-y: auto;
-  }
+    gap: vars.$spacing-medium;
+    min-height: 0; // ...and let the list inside scroll instead of growing the page
 
-  &__item {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    width: 100%;
-    background-color: transparent;
-    color: vars.$text-color;
-    text-align: left;
+    &__search {
+        width: 100%;
+        padding: vars.$spacing-small vars.$spacing-medium;
+        border: 1px solid vars.$panel-border-color;
+        border-radius: vars.$border-radius;
+        background-color: vars.$background-color;
+        color: vars.$text-color;
+        font-size: 1rem;
 
-    &:hover {
-      background-color: vars.$panel-border-color;
+        &:focus {
+            border-color: vars.$accent-color;
+            outline: none;
+        }
     }
 
-    &--selected,
-    &--selected:hover {
-      background-color: vars.$accent-color;
-      color: white;
+    &__tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        max-height: 120px; // many tags scroll instead of pushing the list away
+        overflow-y: auto;
     }
-  }
 
-  // Long names are cut off with "..." instead of pushing the avatar around.
-  &__item-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+    &__tag {
+        padding: 2px 10px;
+        border-radius: 999px;
+        background-color: vars.$panel-border-color;
+        color: vars.$muted-text-color;
+        font-size: 0.85rem;
+
+        &:hover {
+            background-color: vars.$secondary-hover-color;
+        }
+
+        &--active,
+        &--active:hover {
+            background-color: vars.$accent-color;
+            color: white;
+        }
+    }
+
+    &__empty {
+        margin: 0;
+        color: vars.$muted-text-color;
+    }
+
+    &__items {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        overflow-y: auto;
+    }
+
+    &__item {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        width: 100%;
+        background-color: transparent;
+        color: vars.$text-color;
+        text-align: left;
+
+        &:hover {
+            background-color: vars.$panel-border-color;
+        }
+
+        &--selected,
+        &--selected:hover {
+            background-color: vars.$accent-color;
+            color: white;
+        }
+    }
+
+    // The dot after a character that has unsaved changes.
+    &__unsaved-dot {
+        margin-left: auto;
+        color: vars.$unsaved-color;
+        font-size: 0.8rem;
+    }
+
+    // Long names are cut off with "..." instead of pushing the avatar around.
+    &__item-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
 }

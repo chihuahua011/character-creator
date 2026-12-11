@@ -1,0 +1,126 @@
+@use "../styles/variables" as vars;
+
+.settings-page {
+    display: flex;
+    flex-direction: column;
+    gap: vars.$spacing-large;
+    max-width: 640px;
+
+    &__header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+
+        h2 {
+            margin: 0;
+        }
+    }
+
+    // One group of related settings, in a panel.
+    &__section {
+        display: flex;
+        flex-direction: column;
+        gap: vars.$spacing-small;
+        padding: vars.$spacing-medium vars.$spacing-large;
+        border: 1px solid vars.$panel-border-color;
+        border-radius: vars.$border-radius;
+        background-color: vars.$panel-color;
+
+        h3 {
+            margin: 0 0 vars.$spacing-small;
+        }
+
+        select {
+            padding: 4px vars.$spacing-small;
+            border: 1px solid vars.$panel-border-color;
+            border-radius: vars.$border-radius;
+            background-color: vars.$background-color;
+            color: vars.$text-color;
+            font-size: 1rem;
+        }
+
+        // The "button-secondary" buttons should not stretch across the panel.
+        button {
+            align-self: flex-start;
+        }
+    }
+
+    &__row {
+        display: flex;
+        gap: vars.$spacing-small;
+        align-items: center;
+    }
+
+    &__slider {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+
+        input {
+            accent-color: vars.$accent-color;
+        }
+
+        &--disabled {
+            opacity: 0.5;
+        }
+    }
+
+    &__slider-scale {
+        display: flex;
+        justify-content: space-between;
+        color: vars.$muted-text-color;
+        font-size: 0.8rem;
+    }
+
+    &__hint {
+        margin: 0;
+        color: vars.$muted-text-color;
+        font-size: 0.9rem;
+    }
+
+    &__label {
+        margin: vars.$spacing-small 0 0;
+        font-weight: bold;
+    }
+
+    &__path {
+        margin: 0;
+        padding: vars.$spacing-small vars.$spacing-medium;
+        border-radius: vars.$border-radius;
+        background-color: vars.$background-color;
+        font-family: monospace;
+        word-break: break-all;
+    }
+
+    &__button-row {
+        display: flex;
+        gap: vars.$spacing-small;
+    }
+
+    &__message {
+        margin: 0;
+
+        &--error {
+            color: vars.$error-color;
+        }
+    }
+
+    &__footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: vars.$spacing-small;
+        align-items: center;
+    }
+
+    &__status {
+        color: vars.$unsaved-color;
+
+        &--ok {
+            color: vars.$success-color;
+        }
+
+        &--error {
+            color: vars.$error-color;
+        }
+    }
+}

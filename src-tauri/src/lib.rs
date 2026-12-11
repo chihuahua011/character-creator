@@ -5,6 +5,9 @@ use std::path::{Path, PathBuf};
 // Every character lives in its own folder and keeps its data in a file with this name.
 const CHARACTER_FILE_NAME: &str = "character.json";
 
+// The settings of the app are kept in a file with this name.
+const SETTINGS_FILE_NAME: &str = "settings.json";
+
 // Avatars are shrunk so that neither side is longer than this many pixels.
 const AVATAR_MAX_SIDE_IN_PIXELS: u32 = 512;
 
@@ -320,6 +323,34 @@ fn copy_avatar_image(
         .map_err(|error| format!("Could not copy the avatar: {error}"))
 }
 
+// Reads settings.json from a folder. `Option` means "there may be nothing":
+// `Some(text)` when the file exists, `None` when it does not (a normal case
+// on the first launch, so it is not an error).
+#[tauri::command]
+fn read_settings_file(settings_folder: String) -> Result<Option<String>, String> {
+    let settings_file_path = Path::new(&settings_folder).join(SETTINGS_FILE_NAME);
+
+    match fs::read_to_string(&settings_file_path) {
+        Ok(text) => Ok(Some(text)),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(format!("Could not read the settings file: {error}")),
+    }
+}
+
+// Writes settings.json. Same safe approach as saving a character: write a
+// temporary file first, then rename it over the real one.
+#[tauri::command]
+fn write_settings_file(settings_folder: String, json_text: String) -> Result<(), String> {
+    let settings_folder_path = Path::new(&settings_folder);
+    let temporary_file_path = settings_folder_path.join("settings.json.tmp");
+    let final_file_path = settings_folder_path.join(SETTINGS_FILE_NAME);
+
+    fs::write(&temporary_file_path, json_text)
+        .map_err(|error| format!("Could not write the settings file: {error}"))?;
+    fs::rename(&temporary_file_path, &final_file_path)
+        .map_err(|error| format!("Could not finish saving the settings file: {error}"))
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
@@ -336,7 +367,9 @@ pub fn run() {
             import_avatar_image,
             read_avatar_image,
             remove_avatar_image,
-            copy_avatar_image
+            copy_avatar_image,
+            read_settings_file,
+            write_settings_file
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");

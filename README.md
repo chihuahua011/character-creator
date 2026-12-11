@@ -37,6 +37,13 @@ comments throughout.
 - **Reorderable fields:** move the fields of the Personality and Context sheets
   by dragging a field's handle or with its up and down buttons. The new order is
   saved with the character and the Export tab follows it.
+- **Settings page:** nothing changes until you press "Save settings". Choose
+  between automatic saving (with an adjustable delay) and manual saving with a
+  Save button, Save all and Ctrl+S. Characters with unsaved changes get a dot in
+  the list. Also: ask before deleting, the format the Export tab opens with, and
+  the order of the character list. Settings are stored in a readable
+  `settings.json`, by default in your characters folder, or in another folder
+  you pick.
 - **Token estimates:** every field, every sheet and every greeting shows an
   approximate token count, and the Export tab shows the size of the text that
   is copied. These are estimates, since every chatbot counts differently.
@@ -47,8 +54,8 @@ comments throughout.
 
 | Phase | What |
 |-------|------|
-| 9 | Settings page (details to be planned): autosave delay, a switch between autosave and manual saving with a Save button, and default field names for newly created characters |
-| 10 | Polish and release: error handling, saving pending changes when the app closes, keyboard shortcuts, app icon, release AppImage |
+| 9b | Default fields for new characters (set on the settings page): rename, remove, reorder and add fields |
+| 10 | Polish and release: error handling, saving or asking about unsaved changes when the app closes, more keyboard shortcuts, app icon, release AppImage |
 | Later | Export to files, version history (snapshots with restore), import of existing character cards |
 
 ## How characters are stored
@@ -86,6 +93,23 @@ is also how custom fields work:
 }
 ```
 
+Settings are kept in `settings.json`, next to the character folders by default:
+
+```json
+{
+  "schemaVersion": 1,
+  "isAutosaveEnabled": true,
+  "autosaveDelaySeconds": 0.5,
+  "confirmBeforeDeleting": true,
+  "defaultExportFormat": "plain-text",
+  "characterSortOrder": "name"
+}
+```
+
+The app has to know where this file is before it can read it, so that one thing
+(a folder chosen just for settings) is remembered by the app itself. Values that
+are missing or wrong in a hand-edited file fall back to their defaults.
+
 The folder name is created from the character's name and follows it when you
 rename the character (after you finish editing the name). If two characters
 share a name, the second folder gets a number (`aria-the-bard-2`).
@@ -108,7 +132,9 @@ share a name, the second folder gets a number (`aria-the-bard-2`).
 ```
 src/
   components/   the screen pieces (character list, editors, preview...)
-  hooks/        useCharacters (the character list and autosave), useAvatarImageUrl
+  hooks/        useCharacters (the character list, autosave and manual saving),
+                useSavedSettings, useAvatarImageUrl
+  contexts/     the settings, readable from any component
   services/     code that talks to Rust, dialogs and saved settings
   data/         builds new characters with their default fields
   types/        the shape of a character and other data
@@ -116,7 +142,8 @@ src/
   styles/       Sass variables and global styles
 src-tauri/
   src/lib.rs    the Rust commands: check folder, load, save, rename and delete
-                characters, and import, read, copy and remove avatar images
+                characters, import, read, copy and remove avatar images, and
+                read and write the settings file
 ```
 
 ## Development

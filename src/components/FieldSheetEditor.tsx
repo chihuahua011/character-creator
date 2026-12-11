@@ -13,6 +13,7 @@ import {
     verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { useState } from "react";
+import { useSettings } from "../contexts/SettingsContext";
 import { askUserToConfirm } from "../services/dialogService";
 import type { CharacterField } from "../types/character";
 import { moveItem } from "../utils/moveItem";
@@ -33,6 +34,7 @@ interface FieldSheetEditorProps {
 // and lets the user add, rename and remove custom fields.
 // It works for any list of fields, which is why one component serves both sheets.
 function FieldSheetEditor({ fields, onFieldsChanged }: FieldSheetEditorProps) {
+    const { confirmBeforeDeleting } = useSettings();
     const [newFieldLabel, setNewFieldLabel] = useState("");
 
     // Sensors are the ways a drag can start: with the mouse (a drag only
@@ -92,8 +94,9 @@ function FieldSheetEditor({ fields, onFieldsChanged }: FieldSheetEditorProps) {
     }
 
     async function handleRemoveClicked(fieldToRemove: CharacterField) {
-        // Only ask for confirmation when there is text that would be lost.
-        if (fieldToRemove.value.trim() !== "") {
+        // Only ask for confirmation when the setting is on and there is text
+        // that would be lost.
+        if (confirmBeforeDeleting && fieldToRemove.value.trim() !== "") {
             const userConfirmed = await askUserToConfirm(
                 `Remove the field "${fieldToRemove.label}" and the text in it?`,
             );

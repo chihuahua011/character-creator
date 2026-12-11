@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSettings } from "../contexts/SettingsContext";
 import { ExportFormat, formatContextSheet, formatEverything, formatPersonalitySheet, getFilledGreetings } from "../utils/exportFormatters";
 import type { Character } from "../types/character";
 import { countApproximateTokens } from "../utils/tokenCounter";
@@ -16,7 +17,9 @@ interface ExportPanelProps {
 // Nothing is saved here. Everything is worked out from the character on every
 // render, so it always matches what is in the other tabs
 function ExportPanel({ character }: ExportPanelProps) {
-    const [exportFormat, setExportFormat] = useState<ExportFormat>("plain-text");
+    // The tab opens in the format chosen in the settings.
+    const { defaultExportFormat } = useSettings();
+    const [exportFormat, setExportFormat] = useState<ExportFormat>(defaultExportFormat);
 
     const personalityText = formatPersonalitySheet(character, exportFormat);
     const contextText = formatContextSheet(character, exportFormat);

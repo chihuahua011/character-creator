@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSettings } from "../contexts/SettingsContext";
 import type { Character, CharacterField, Greeting } from "../types/character";
 import AvatarImage from "./AvatarImage";
 import ExportPanel from "./ExportPanel";
@@ -23,6 +24,10 @@ interface CharacterEditorProps {
     onPersonalityFieldsChanged: (newFields: CharacterField[]) => void;
     onContextFieldsChanged: (newFields: CharacterField[]) => void;
     onGreetingsChanged: (newGreetings: Greeting[]) => void;
+    // Only used while autosave is off: whether this character has edits that
+    // are not on disk yet, and what the Save button does.
+    hasUnsavedChanges: boolean;
+    onSaveClicked: () => void;
     onDuplicateClicked: () => void;
     onDeleteClicked: () => void;
 }
@@ -39,9 +44,12 @@ function CharacterEditor({
     onPersonalityFieldsChanged,
     onContextFieldsChanged,
     onGreetingsChanged,
+    hasUnsavedChanges,
+    onSaveClicked,
     onDuplicateClicked,
     onDeleteClicked,
 }: CharacterEditorProps) {
+    const { isAutosaveEnabled } = useSettings();
     const [activeTab, setActiveTab] = useState<SheetTab>("personality");
 
     // Gives a tab button its look, depending on whether it is the open tab.
@@ -94,6 +102,27 @@ function CharacterEditor({
                             }
                             onBlur={onNameEditingFinished}
                         />
+                        {!isAutosaveEnabled && (
+                            <>
+                                <span
+                                    className={
+                                        hasUnsavedChanges
+                                            ? "character-editor__save-status character-editor__save-status--unsaved"
+                                            : "character-editor__save-status"
+                                    }
+                                >
+                                    {hasUnsavedChanges
+                                        ? "Unsaved changes"
+                                        : "All changes saved"}
+                                </span>
+                                <button
+                                    disabled={!hasUnsavedChanges}
+                                    onClick={onSaveClicked}
+                                >
+                                    Save
+                                </button>
+                            </>
+                        )}
                         <button
                             className="button-secondary"
                             onClick={onDuplicateClicked}

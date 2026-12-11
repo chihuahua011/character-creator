@@ -19,17 +19,30 @@ import {
 import type { Character, LoadedCharacter } from "../types/character";
 import { createUniqueFolderName } from "../utils/folderName";
 
-// After the last edit, wait this long before writing the file.
-// Typing fast then causes one save instead of one save per letter.
-const AUTOSAVE_DELAY_MILLISECONDS = 500;
+// How saving should work. It comes from the settings page.
+interface SavingOptions {
+    // true: edits are written on their own after a short wait.
+    // false: edits stay in memory until the user saves them.
+    isAutosaveEnabled: boolean;
+    // After the last edit, wait this long before writing the file.
+    // Typing fast then causes one save instead of one save per letter.
+    autosaveDelayMilliseconds: number;
+}
 
 // Pass null while there is no usable characters folder yet.
-export function useCharacters(usableFolderPath: string | null) {
+export function useCharacters(
+    usableFolderPath: string | null,
+    { isAutosaveEnabled, autosaveDelayMilliseconds }: SavingOptions,
+) {
     const [characters, setCharacters] = useState<LoadedCharacter[]>([]);
     const [selectedFolderName, setSelectedFolderName] = useState<string | null>(
         null,
     );
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
+
+    // Folder names of characters with edits that are not written to disk yet.
+    // This only fills up while autosave is off.
+    const [unsavedFolderNames, setUnsavedFolderNames] = useState<string[]>([]);
 
     // React updates state a little later, not instantly. This "ref" always holds
     // the newest list right now, so two quick edits cannot overwrite each other.
@@ -52,6 +65,7 @@ export function useCharacters(usableFolderPath: string | null) {
     useEffect(() => {
         async function loadCharactersFromFolder() {
             setSelectedFolderName(null);
+            setUnsavedFolderNames([]);
 
             if (usableFolderPath === null) {
                 replaceCharacters([]);
@@ -69,16 +83,30 @@ export function useCharacters(usableFolderPath: string | null) {
         loadCharactersFromFolder();
     }, [usableFolderPath]);
 
+    // Stops a waiting autosave of one character, if there is one.
+    function cancelWaitingAutosave(folderName: string) {
+        const waitingTimer = pendingSaveTimersRef.current.get(folderName);
+        if (waitingTimer !== undefined) {
+            window.clearTimeout(waitingTimer);
+            pendingSaveTimersRef.current.delete(folderName);
+        }
+    }
+
+    function markAsUnsaved(folderName: string) {
+        setUnsavedFolderNames((currentNames) =>
+            currentNames.includes(folderName)
+                ? currentNames
+                : [...currentNames, folderName],
+        );
+    }
+
     function scheduleAutosave(folderName: string, character: Character) {
         if (usableFolderPath === null) {
             return;
         }
 
         // A newer edit makes the older waiting save pointless, so cancel it.
-        const earlierTimer = pendingSaveTimersRef.current.get(folderName);
-        if (earlierTimer !== undefined) {
-            window.clearTimeout(earlierTimer);
-        }
+        cancelWaitingAutosave(folderName);
 
         const newTimer = window.setTimeout(async () => {
             pendingSaveTimersRef.current.delete(folderName);
@@ -87,12 +115,13 @@ export function useCharacters(usableFolderPath: string | null) {
             } catch (error) {
                 reportError("Could not save", error);
             }
-        }, AUTOSAVE_DELAY_MILLISECONDS);
+        }, autosaveDelayMilliseconds);
 
         pendingSaveTimersRef.current.set(folderName, newTimer);
     }
 
-    // Changes some parts of one character, then autosaves it.
+    // Changes some parts of one character, then autosaves it
+    // (or, with autosave off, marks it as having unsaved changes).
     // Example: updateCharacter("aria", { name: "Aria the Bold" })
     function updateCharacter(folderName: string, changes: Partial<Character>) {
         const existingEntry = latestCharactersRef.current.find(
@@ -116,7 +145,11 @@ export function useCharacters(usableFolderPath: string | null) {
             ),
         );
 
-        scheduleAutosave(folderName, updatedCharacter);
+        if (isAutosaveEnabled) {
+            scheduleAutosave(folderName, updatedCharacter);
+        } else {
+            markAsUnsaved(folderName);
+        }
     }
 
     // Saves a brand-new character straight away and puts it at the top of the list.
@@ -200,11 +233,7 @@ export function useCharacters(usableFolderPath: string | null) {
         }
 
         // Do not let a waiting autosave recreate the file we are about to delete.
-        const waitingTimer = pendingSaveTimersRef.current.get(folderName);
-        if (waitingTimer !== undefined) {
-            window.clearTimeout(waitingTimer);
-            pendingSaveTimersRef.current.delete(folderName);
-        }
+        cancelWaitingAutosave(folderName);
 
         try {
             await deleteCharacterFolder(usableFolderPath, folderName);
@@ -214,8 +243,20 @@ export function useCharacters(usableFolderPath: string | null) {
                 ),
             );
             setSelectedFolderName(null);
+            setUnsavedFolderNames((currentNames) =>
+                currentNames.filter((name) => name !== folderName),
+            );
         } catch (error) {
             reportError("Could not delete the character", error);
+        }
+    }
+
+    // A picture file is written to disk the moment it is chosen or removed, so
+    // the character file must match it straight away. With autosave off nothing
+    // else would write it.
+    async function saveNowIfAutosaveIsOff(folderName: string) {
+        if (!isAutosaveEnabled) {
+            await saveCharacterNow(folderName);
         }
     }
 
@@ -237,6 +278,7 @@ export function useCharacters(usableFolderPath: string | null) {
                 sourceImagePath,
             );
             updateCharacter(folderName, { avatarFileName });
+            await saveNowIfAutosaveIsOff(folderName);
         } catch (error) {
             reportError("Could not use that image", error);
         }
@@ -261,24 +303,26 @@ export function useCharacters(usableFolderPath: string | null) {
                 entry.character.avatarFileName,
             );
             updateCharacter(folderName, { avatarFileName: null });
+            await saveNowIfAutosaveIsOff(folderName);
         } catch (error) {
             reportError("Could not remove the avatar", error);
         }
     }
 
-    // Renames a character's folder so it matches the character's current name.
-    // We call this when the user finishes editing the name, not on every letter,
-    // so the folder is not renamed again and again while typing.
-    async function renameFolderToMatchName(folderName: string) {
+    // Moves a character's folder so its name matches the character's current
+    // name. Returns the folder name afterwards (the same one if nothing moved).
+    async function matchFolderNameToCharacterName(
+        folderName: string,
+    ): Promise<string> {
         if (usableFolderPath === null) {
-            return;
+            return folderName;
         }
 
         const entry = latestCharactersRef.current.find(
             (item) => item.folderName === folderName,
         );
         if (entry === undefined) {
-            return;
+            return folderName;
         }
 
         // The new name must not clash with any OTHER character's folder.
@@ -291,23 +335,10 @@ export function useCharacters(usableFolderPath: string | null) {
         );
 
         if (wantedFolderName === folderName) {
-            return; // already named correctly, nothing to do
+            return folderName; // already named correctly, nothing to do
         }
 
         try {
-            // If an autosave is still waiting, do it now. Otherwise it would run
-            // later and write into the old folder name, which no longer exists.
-            const waitingTimer = pendingSaveTimersRef.current.get(folderName);
-            if (waitingTimer !== undefined) {
-                window.clearTimeout(waitingTimer);
-                pendingSaveTimersRef.current.delete(folderName);
-                await saveCharacter(
-                    usableFolderPath,
-                    folderName,
-                    entry.character,
-                );
-            }
-
             await renameCharacterFolder(
                 usableFolderPath,
                 folderName,
@@ -322,16 +353,117 @@ export function useCharacters(usableFolderPath: string | null) {
                 ),
             );
 
-            // Keep the same character selected under its new folder name.
+            // Keep the same character selected under its new folder name,
+            // and keep it marked as unsaved if it was.
             setSelectedFolderName((currentlySelected) =>
                 currentlySelected === folderName
                     ? wantedFolderName
                     : currentlySelected,
             );
+            setUnsavedFolderNames((currentNames) =>
+                currentNames.map((name) =>
+                    name === folderName ? wantedFolderName : name,
+                ),
+            );
+
+            return wantedFolderName;
         } catch (error) {
             reportError("Could not rename the character folder", error);
+            return folderName;
         }
     }
+
+    // We call this when the user finishes editing the name, not on every letter,
+    // so the folder is not renamed again and again while typing.
+    async function renameFolderToMatchName(folderName: string) {
+        // With autosave off, nothing on disk changes until the user saves.
+        // Saving renames the folder too (see saveCharacterNow).
+        if (usableFolderPath === null || !isAutosaveEnabled) {
+            return;
+        }
+
+        const entry = latestCharactersRef.current.find(
+            (item) => item.folderName === folderName,
+        );
+        if (entry === undefined) {
+            return;
+        }
+
+        try {
+            // If an autosave is still waiting, do it now. Otherwise it would run
+            // later and write into the old folder name, which no longer exists.
+            if (pendingSaveTimersRef.current.has(folderName)) {
+                cancelWaitingAutosave(folderName);
+                await saveCharacter(
+                    usableFolderPath,
+                    folderName,
+                    entry.character,
+                );
+            }
+        } catch (error) {
+            reportError("Could not save", error);
+            return;
+        }
+
+        await matchFolderNameToCharacterName(folderName);
+    }
+
+    // Writes one character to disk right now: the Save button (autosave off).
+    async function saveCharacterNow(folderName: string) {
+        if (usableFolderPath === null) {
+            return;
+        }
+
+        // A waiting autosave is pointless, we are saving right now.
+        cancelWaitingAutosave(folderName);
+
+        const finalFolderName =
+            await matchFolderNameToCharacterName(folderName);
+
+        const characterToSave = latestCharactersRef.current.find(
+            (entry) => entry.folderName === finalFolderName,
+        )?.character;
+        if (characterToSave === undefined) {
+            return;
+        }
+
+        try {
+            await saveCharacter(
+                usableFolderPath,
+                finalFolderName,
+                characterToSave,
+            );
+
+            // If the user kept typing while the file was being written, there
+            // is a newer version and the character is still unsaved.
+            const newestCharacter = latestCharactersRef.current.find(
+                (entry) => entry.folderName === finalFolderName,
+            )?.character;
+            if (newestCharacter === characterToSave) {
+                setUnsavedFolderNames((currentNames) =>
+                    currentNames.filter((name) => name !== finalFolderName),
+                );
+            }
+        } catch (error) {
+            reportError("Could not save", error);
+        }
+    }
+
+    async function saveAllUnsavedCharacters() {
+        // `unsavedFolderNames` is a snapshot, so renames done while saving
+        // one character cannot confuse the loop.
+        for (const folderName of unsavedFolderNames) {
+            await saveCharacterNow(folderName);
+        }
+    }
+
+    // When autosave is switched on, anything that was waiting for a manual save
+    // is written right away.
+    useEffect(() => {
+        if (isAutosaveEnabled && unsavedFolderNames.length > 0) {
+            saveAllUnsavedCharacters();
+        }
+    }, [isAutosaveEnabled]);
 
     const selectedCharacter =
         characters.find((entry) => entry.folderName === selectedFolderName) ??
@@ -349,5 +481,8 @@ export function useCharacters(usableFolderPath: string | null) {
         renameFolderToMatchName,
         chooseAvatarImage,
         removeAvatar,
+        unsavedFolderNames,
+        saveCharacterNow,
+        saveAllUnsavedCharacters,
     };
 }

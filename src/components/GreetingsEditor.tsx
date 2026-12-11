@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSettings } from "../contexts/SettingsContext";
 import { askUserToConfirm } from "../services/dialogService";
 import type { Greeting } from "../types/character";
 import { countApproximateTokens } from "../utils/tokenCounter";
@@ -20,6 +21,7 @@ function GreetingsEditor({
     greetings,
     onGreetingsChanged,
 }: GreetingsEditorProps) {
+    const { confirmBeforeDeleting } = useSettings();
     const [selectedGreetingId, setSelectedGreetingId] = useState<string | null>(
         null,
     );
@@ -65,7 +67,7 @@ function GreetingsEditor({
     }
 
     async function handleDeleteClicked(greetingToDelete: Greeting) {
-        if (greetingToDelete.text.trim() !== "") {
+        if (confirmBeforeDeleting && greetingToDelete.text.trim() !== "") {
             const userConfirmed = await askUserToConfirm(
                 `Delete "${greetingToDelete.title}" and its text?`,
             );
