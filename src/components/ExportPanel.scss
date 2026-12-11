@@ -1,0 +1,55 @@
+@use "../styles/variables" as vars;
+
+.export-panel {
+    display: flex;
+    flex-direction: column;
+    gap: vars.$spacing-large;
+
+    &__toolbar {
+        display: flex;
+        gap: vars.$spacing-medium;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    // Two buttons that look like one switch. Exactly one is "active".
+    &__format-switch {
+        display: flex;
+        gap: 2px;
+        padding: 2px;
+        border-radius: vars.$border-radius;
+        background-color: vars.$panel-color;
+    }
+
+    &__format-button {
+        background-color: transparent;
+        color: vars.$muted-text-color;
+
+        &:hover {
+            background-color: vars.$panel-border-color;
+        }
+
+        &--active,
+        &--active:hover {
+            background-color: vars.$accent-color;
+            color: white;
+        }
+    }
+
+    &__hint {
+        margin: calc(-1 * #{vars.$spacing-medium}) 0 0; // sits close under the toolbar
+        color: vars.$muted-text-color;
+        font-size: 0.9rem;
+    }
+
+    &__greetings {
+        display: flex;
+        flex-direction: column;
+        gap: vars.$spacing-medium;
+    }
+
+    &__section-title {
+        margin: 0;
+        font-size: 1.1rem;
+    }
+}

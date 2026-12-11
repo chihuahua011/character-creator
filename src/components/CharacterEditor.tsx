@@ -1,13 +1,14 @@
 import { useState } from "react";
 import type { Character, CharacterField, Greeting } from "../types/character";
 import AvatarImage from "./AvatarImage";
+import ExportPanel from "./ExportPanel";
 import FieldSheetEditor from "./FieldSheetEditor";
 import GreetingsEditor from "./GreetingsEditor";
 import TagEditor from "./TagEditor";
 import "./CharacterEditor.scss";
 
 // A union type: a value of this type can only be one of these exact words.
-type SheetTab = "personality" | "context" | "greetings";
+type SheetTab = "personality" | "context" | "greetings" | "export";
 
 interface CharacterEditorProps {
     charactersFolderPath: string;
@@ -133,6 +134,12 @@ function CharacterEditor({
                 >
                     First messages
                 </button>
+                <button
+                    className={getTabClassName("export")}
+                    onClick={() => setActiveTab("export")}
+                >
+                    Export
+                </button>
             </nav>
 
             {activeTab === "personality" && (
@@ -155,6 +162,8 @@ function CharacterEditor({
                     onGreetingsChanged={onGreetingsChanged}
                 />
             )}
+
+            {activeTab === "export" && <ExportPanel character={character} />}
         </div>
     );
 }

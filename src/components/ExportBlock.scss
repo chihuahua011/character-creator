@@ -1,0 +1,38 @@
+@use "../styles/variables" as vars;
+
+.export-block {
+    &__header {
+        display: flex;
+        gap: vars.$spacing-small;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: vars.$spacing-small;
+    }
+
+    &__title {
+        margin: 0;
+        font-size: 1rem;
+        color: vars.$muted-text-color;
+    }
+
+    // The text boxes of the Personality and Context sheets.
+    // <pre> keeps line breaks, and pre-wrap also wraps long lines.
+    &__text {
+        margin: 0;
+        padding: vars.$spacing-small vars.$spacing-medium;
+        border: 1px solid vars.$panel-border-color;
+        border-radius: vars.$border-radius;
+        background-color: vars.$panel-color;
+        font-family: monospace;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        user-select: text;
+    }
+
+    &__empty {
+        margin: 0;
+        color: vars.$muted-text-color;
+    }
+}
