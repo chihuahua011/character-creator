@@ -28,6 +28,10 @@ comments throughout.
   a character, and filter the list by one or more tags.
 - **Avatar images:** give each character a picture. Large images are shrunk
   automatically and stored in the character's own folder.
+- **Export tab:** see the Personality sheet, the Context sheet and every first
+  message as ready-to-copy text. Choose plain text (a `[Header]` per field) or
+  JSON, copy each part on its own or everything at once. Empty fields are left
+  out, and greetings are copied as the raw markdown you typed.
 - **Autosave:** edits are written to disk a moment after you stop typing.
 - **Dark mode** interface.
 
@@ -35,10 +39,9 @@ comments throughout.
 
 | Phase | What |
 |-------|------|
-| 5 | Export as JSON, or as plain text with a `[Header]` per section (e.g. `[Appearance]`, `[Backstory]`), with a choice of which sections to include |
 | 6 | Token counts per field and in total (an estimate, since every model counts differently) |
 | 7 | Polish and release: error handling, keyboard shortcuts, app icon, release AppImage |
-| Later | Version history (snapshots with restore), import of existing character cards |
+| Later | Export to files, version history (snapshots with restore), import of existing character cards |
 
 ## How characters are stored
 
