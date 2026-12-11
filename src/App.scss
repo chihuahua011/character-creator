@@ -40,11 +40,4 @@
     &__hint {
         color: vars.$muted-text-color;
     }
-
-    &__error {
-        padding: vars.$spacing-small vars.$spacing-medium;
-        border-radius: vars.$border-radius;
-        background-color: rgba(vars.$error-color, 0.15);
-        color: vars.$error-color;
-    }
 }

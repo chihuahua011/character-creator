@@ -1,7 +1,8 @@
 import { getVersion } from "@tauri-apps/api/app";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import CharacterEditor from "./components/CharacterEditor";
 import CharacterList from "./components/CharacterList";
+import ErrorBanner from "./components/ErrorBanner";
 import FolderSetupPanel from "./components/FolderSetupPanel";
 import SettingsPage from "./components/SettingsPage";
 import { SettingsContext } from "./contexts/SettingsContext";
@@ -15,13 +16,14 @@ import {
   loadSavedFolderPath,
   saveFolderPath,
 } from "./services/charactersFolderService";
-import { askUserToConfirm } from "./services/dialogService";
+import { askUserToConfirm, askWhatToDoWithUnsavedChanges } from "./services/dialogService";
 import {
   loadCustomSettingsFolderPath,
   readSettingsFileText,
   saveCustomSettingsFolderPath,
   writeSettings,
 } from "./services/settingsService";
+import { listenForCloseRequests } from "./services/windowService";
 import type { SettingsFormValues } from "./types/appSettings";
 import type { FolderCheckResult } from "./types/folderCheckResult";
 import "./App.scss";
@@ -49,7 +51,8 @@ function App() {
   const {
     characters,
     selectedCharacter,
-    errorMessage,
+    errors,
+    dismissError,
     selectCharacter,
     createCharacter,
     duplicateCharacter,
@@ -61,6 +64,7 @@ function App() {
     unsavedFolderNames,
     saveCharacterNow,
     saveAllUnsavedCharacters,
+    saveWaitingAutosavesNow,
   } = useCharacters(usableFolderPath, {
     isAutosaveEnabled: settings.isAutosaveEnabled,
     autosaveDelayMilliseconds: settings.autosaveDelaySeconds * 1000,
@@ -137,6 +141,69 @@ function App() {
     // Removes the listener when the effect runs again, so there is only ever one.
     return () => window.removeEventListener("keydown", handleKeyDown);
   });
+
+  // Decides whether the window may close. Closing is allowed once nothing can
+  // be lost: with autosave on, edits that are still waiting are written first;
+  // with autosave off, the user chooses to save, discard or stay.
+  async function shouldCloseWindow(): Promise<boolean> {
+    const askToCloseAnyway = () =>
+      askUserToConfirm(
+        "Some changes could not be saved (the reason is in the red box). Close anyway and lose them?",
+      );
+
+    if (settings.isAutosaveEnabled) {
+      const everythingSaved = await saveWaitingAutosavesNow();
+      return everythingSaved || (await askToCloseAnyway());
+    }
+
+    if (unsavedFolderNames.length === 0) {
+      return true;
+    }
+
+    const unsavedNames = characters
+      .filter((loadedCharacter) => unsavedFolderNames.includes(loadedCharacter.folderName))
+      .map((loadedCharacter) => loadedCharacter.character.name);
+
+    const choice = await askWhatToDoWithUnsavedChanges(unsavedNames);
+    if (choice === "cancel") {
+      return false;
+    }
+    if (choice === "discard") {
+      return true;
+    }
+
+    const everythingSaved = await saveAllUnsavedCharacters();
+    return everythingSaved || (await askToCloseAnyway());
+  }
+
+  // The listener below is set up only once, but it must always use the newest
+  // version of the function above (which sees the newest unsaved changes).
+  // A ref holds the newest version, and this effect keeps it up to date.
+  const shouldCloseWindowRef = useRef(shouldCloseWindow);
+  useEffect(() => {
+    shouldCloseWindowRef.current = shouldCloseWindow;
+  });
+
+  useEffect(() => {
+    let stopListening: (() => void) | null = null;
+    let wasCleanedUp = false;
+
+    listenForCloseRequests(() => shouldCloseWindowRef.current())
+      .then((unlisten) => {
+        // The effect may already have been cleaned up while we were waiting.
+        if (wasCleanedUp) {
+          unlisten();
+        } else {
+          stopListening = unlisten;
+        }
+      })
+      .catch((error) => console.warn("Could not listen for the window closing.", error));
+
+    return () => {
+      wasCleanedUp = true;
+      stopListening?.();
+    };
+  }, []);
 
   async function handleChooseFolderClicked() {
     const chosenFolderPath = await askUserToPickFolder();
@@ -354,7 +421,7 @@ function App() {
       </aside>
 
       <main className="app-layout__content">
-        {errorMessage !== null && <p className="app-layout__error">{errorMessage}</p>}
+        <ErrorBanner errors={errors} onDismissClicked={dismissError} />
         <SettingsContext.Provider value={settings}>{renderMainArea()}</SettingsContext.Provider>
       </main>
     </div>

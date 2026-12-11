@@ -41,12 +41,19 @@ comments throughout.
   between automatic saving (with an adjustable delay) and manual saving with a
   Save button, Save all and Ctrl+S. Characters with unsaved changes get a dot in
   the list. Also: ask before deleting, the format the Export tab opens with, and
-  the order of the character list. Settings are stored in a readable
-  `settings.json`, by default in your characters folder, or in another folder
+  the order of the character list, and the fields new characters start with
+  (rename, reorder, remove or add fields, with a reset to the built-in ones).
+  Settings are stored in a readable `settings.json`, by default in your characters folder, or in another folder
   you pick.
 - **Token estimates:** every field, every sheet and every greeting shows an
   approximate token count, and the Export tab shows the size of the text that
   is copied. These are estimates, since every chatbot counts differently.
+- **Closing safely:** with autosave on, edits still waiting are written when
+  you close the window. With autosave off, closing with unsaved changes asks
+  whether to save, discard or stay.
+- **Readable errors:** problems show in a red box with a plain explanation of
+  the likely cause and the technical details underneath. Dismiss them, or they
+  go away by themselves once the same action works again.
 - **Autosave:** edits are written to disk a moment after you stop typing.
 - **Dark mode** interface.
 
@@ -54,8 +61,7 @@ comments throughout.
 
 | Phase | What |
 |-------|------|
-| 9b | Default fields for new characters (set on the settings page): rename, remove, reorder and add fields |
-| 10 | Polish and release: error handling, saving or asking about unsaved changes when the app closes, more keyboard shortcuts, app icon, release AppImage |
+| 11 | Release: app icon, AppImage build, download instructions, more keyboard shortcuts |
 | Later | Export to files, version history (snapshots with restore), import of existing character cards |
 
 ## How characters are stored
@@ -102,9 +108,18 @@ Settings are kept in `settings.json`, next to the character folders by default:
   "autosaveDelaySeconds": 0.5,
   "confirmBeforeDeleting": true,
   "defaultExportFormat": "plain-text",
-  "characterSortOrder": "name"
+  "characterSortOrder": "name",
+  "defaultPersonalityFields": [
+    { "key": "appearance", "label": "Appearance", "isCustom": false }
+  ],
+  "defaultContextFields": [
+    { "key": "setting", "label": "Setting", "isCustom": false }
+  ]
 }
 ```
+
+(The two field lists hold all the fields new characters start with; only one of
+each is shown here.)
 
 The app has to know where this file is before it can read it, so that one thing
 (a folder chosen just for settings) is remembered by the app itself. Values that

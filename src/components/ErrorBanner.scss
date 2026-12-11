@@ -1,0 +1,41 @@
+@use "../styles/variables" as vars;
+
+// Sticks to the top of the content area, so a problem is not scrolled out of sight.
+.error-banner {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    gap: vars.$spacing-small;
+    margin-bottom: vars.$spacing-medium;
+
+    &__item {
+        display: flex;
+        gap: vars.$spacing-medium;
+        align-items: flex-start;
+        justify-content: space-between;
+        padding: vars.$spacing-small vars.$spacing-medium;
+        border: 1px solid vars.$error-color;
+        border-radius: vars.$border-radius;
+        // Solid, so the page does not show through while it sticks on top.
+        background-color: #2a1a1d;
+    }
+
+    &__text {
+        min-width: 0;
+    }
+
+    &__message {
+        margin: 0;
+        color: vars.$error-color;
+    }
+
+    &__detail {
+        margin: 4px 0 0;
+        color: vars.$muted-text-color;
+        font-family: monospace;
+        font-size: 0.8rem;
+        word-break: break-word;
+    }
+}

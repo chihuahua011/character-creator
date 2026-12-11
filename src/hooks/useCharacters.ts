@@ -20,7 +20,9 @@ import {
     renameCharacterFolder,
     saveCharacter,
 } from "../services/characterStorageService";
+import type { AppError } from "../types/appError";
 import type { Character, LoadedCharacter } from "../types/character";
+import { buildError } from "../utils/errorMessage";
 import { createUniqueFolderName } from "../utils/folderName";
 
 // Choices that come from the settings page.
@@ -48,7 +50,8 @@ export function useCharacters(
     const [selectedFolderName, setSelectedFolderName] = useState<string | null>(
         null,
     );
-    const [errorMessage, setErrorMessage] = useState<string | null>(null);
+    // The problems currently shown to the user, at most one per topic.
+    const [errors, setErrors] = useState<AppError[]>([]);
 
     // Folder names of characters with edits that are not written to disk yet.
     // This only fills up while autosave is off.
@@ -67,8 +70,25 @@ export function useCharacters(
         setCharacters(newCharacters);
     }
 
-    function reportError(whatWasHappening: string, error: unknown) {
-        setErrorMessage(`${whatWasHappening}: ${String(error)}`);
+    // Shows a problem. A newer problem of the same topic replaces the older one.
+    function reportError(
+        topic: string,
+        whatWasHappening: string,
+        error: unknown,
+    ) {
+        const newError = buildError(topic, whatWasHappening, error);
+        setErrors((currentErrors) => [
+            ...currentErrors.filter((current) => current.topic !== topic),
+            newError,
+        ]);
+    }
+
+    // Removes the problem of a topic. Used when the user dismisses it, and when
+    // the same kind of action works again.
+    function clearError(topic: string) {
+        setErrors((currentErrors) =>
+            currentErrors.filter((current) => current.topic !== topic),
+        );
     }
 
     // Load every character whenever the folder changes (including app start).
@@ -84,9 +104,13 @@ export function useCharacters(
 
             try {
                 replaceCharacters(await loadAllCharacters(usableFolderPath));
-                setErrorMessage(null);
+                setErrors([]);
             } catch (error) {
-                reportError("Could not load characters", error);
+                reportError(
+                    "load",
+                    "Could not load the characters from the folder",
+                    error,
+                );
             }
         }
 
@@ -110,6 +134,11 @@ export function useCharacters(
         );
     }
 
+    // The first part of the message when saving a character fails.
+    function describeSaveFailure(character: Character): string {
+        return `Could not save "${character.name || "(unnamed)"}". Its latest changes are not on disk`;
+    }
+
     function scheduleAutosave(folderName: string, character: Character) {
         if (usableFolderPath === null) {
             return;
@@ -122,8 +151,9 @@ export function useCharacters(
             pendingSaveTimersRef.current.delete(folderName);
             try {
                 await saveCharacter(usableFolderPath, folderName, character);
+                clearError("save");
             } catch (error) {
-                reportError("Could not save", error);
+                reportError("save", describeSaveFailure(character), error);
             }
         }, autosaveDelayMilliseconds);
 
@@ -196,6 +226,7 @@ export function useCharacters(
                 } catch (error) {
                     // A missing avatar should not stop the duplicate from being created.
                     reportError(
+                        "avatar-copy",
                         "The character was duplicated, but its avatar could not be copied",
                         error,
                     );
@@ -207,8 +238,13 @@ export function useCharacters(
                 ...latestCharactersRef.current,
             ]);
             setSelectedFolderName(folderName);
+            clearError("create");
         } catch (error) {
-            reportError("Could not create the character", error);
+            reportError(
+                "create",
+                `Could not create "${newCharacter.name}"`,
+                error,
+            );
         }
     }
 
@@ -258,8 +294,9 @@ export function useCharacters(
             setUnsavedFolderNames((currentNames) =>
                 currentNames.filter((name) => name !== folderName),
             );
+            clearError("delete");
         } catch (error) {
-            reportError("Could not delete the character", error);
+            reportError("delete", "Could not delete the character", error);
         }
     }
 
@@ -291,8 +328,9 @@ export function useCharacters(
             );
             updateCharacter(folderName, { avatarFileName });
             await saveNowIfAutosaveIsOff(folderName);
+            clearError("avatar");
         } catch (error) {
-            reportError("Could not use that image", error);
+            reportError("avatar", "Could not use that image", error);
         }
     }
 
@@ -316,8 +354,9 @@ export function useCharacters(
             );
             updateCharacter(folderName, { avatarFileName: null });
             await saveNowIfAutosaveIsOff(folderName);
+            clearError("avatar");
         } catch (error) {
-            reportError("Could not remove the avatar", error);
+            reportError("avatar", "Could not remove the avatar", error);
         }
     }
 
@@ -378,9 +417,14 @@ export function useCharacters(
                 ),
             );
 
+            clearError("rename");
             return wantedFolderName;
         } catch (error) {
-            reportError("Could not rename the character folder", error);
+            reportError(
+                "rename",
+                `Could not rename the folder of "${entry.character.name}"`,
+                error,
+            );
             return folderName;
         }
     }
@@ -411,9 +455,10 @@ export function useCharacters(
                     folderName,
                     entry.character,
                 );
+                clearError("save");
             }
         } catch (error) {
-            reportError("Could not save", error);
+            reportError("save", describeSaveFailure(entry.character), error);
             return;
         }
 
@@ -421,9 +466,10 @@ export function useCharacters(
     }
 
     // Writes one character to disk right now: the Save button (autosave off).
-    async function saveCharacterNow(folderName: string) {
+    // Resolves to true when the character is saved (or there was nothing to save).
+    async function saveCharacterNow(folderName: string): Promise<boolean> {
         if (usableFolderPath === null) {
-            return;
+            return true;
         }
 
         // A waiting autosave is pointless, we are saving right now.
@@ -436,7 +482,7 @@ export function useCharacters(
             (entry) => entry.folderName === finalFolderName,
         )?.character;
         if (characterToSave === undefined) {
-            return;
+            return true;
         }
 
         try {
@@ -456,17 +502,66 @@ export function useCharacters(
                     currentNames.filter((name) => name !== finalFolderName),
                 );
             }
+            clearError("save");
+            return true;
         } catch (error) {
-            reportError("Could not save", error);
+            reportError("save", describeSaveFailure(characterToSave), error);
+            return false;
         }
     }
 
-    async function saveAllUnsavedCharacters() {
+    // Resolves to true when every character was saved.
+    async function saveAllUnsavedCharacters(): Promise<boolean> {
+        let everythingSaved = true;
+
         // `unsavedFolderNames` is a snapshot, so renames done while saving
         // one character cannot confuse the loop.
         for (const folderName of unsavedFolderNames) {
-            await saveCharacterNow(folderName);
+            const wasSaved = await saveCharacterNow(folderName);
+            everythingSaved = everythingSaved && wasSaved;
         }
+
+        return everythingSaved;
+    }
+
+    // With autosave on, edits wait a moment before they are written. This
+    // writes every one of them right now, for when the app is about to close.
+    // Resolves to true when everything was saved.
+    async function saveWaitingAutosavesNow(): Promise<boolean> {
+        if (usableFolderPath === null) {
+            return true;
+        }
+
+        let everythingSaved = true;
+
+        for (const folderName of [...pendingSaveTimersRef.current.keys()]) {
+            cancelWaitingAutosave(folderName);
+
+            const entry = latestCharactersRef.current.find(
+                (item) => item.folderName === folderName,
+            );
+            if (entry === undefined) {
+                continue;
+            }
+
+            try {
+                await saveCharacter(
+                    usableFolderPath,
+                    folderName,
+                    entry.character,
+                );
+                clearError("save");
+            } catch (error) {
+                reportError(
+                    "save",
+                    describeSaveFailure(entry.character),
+                    error,
+                );
+                everythingSaved = false;
+            }
+        }
+
+        return everythingSaved;
     }
 
     // When autosave is switched on, anything that was waiting for a manual save
@@ -484,7 +579,8 @@ export function useCharacters(
     return {
         characters,
         selectedCharacter,
-        errorMessage,
+        errors,
+        dismissError: clearError,
         selectCharacter: setSelectedFolderName,
         createCharacter,
         duplicateCharacter,
@@ -496,5 +592,6 @@ export function useCharacters(
         unsavedFolderNames,
         saveCharacterNow,
         saveAllUnsavedCharacters,
+        saveWaitingAutosavesNow,
     };
 }
