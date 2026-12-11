@@ -1,0 +1,43 @@
+@use "../styles/variables" as vars;
+
+.field-label-input {
+    flex: 1; // takes the free space, which pushes the token count to the right
+    min-width: 0;
+
+    // Looks like the old heading. The box only shows up on hover and focus,
+    // so the sheet stays calm but the user can tell the name is editable.
+    &__input {
+        width: 100%;
+        padding: 4px vars.$spacing-small;
+        border: 1px solid transparent;
+        border-radius: vars.$border-radius;
+        background-color: transparent;
+        color: vars.$muted-text-color;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: bold;
+
+        &:hover {
+            border-color: vars.$panel-border-color;
+        }
+
+        &:focus {
+            border-color: vars.$accent-color;
+            background-color: vars.$panel-color;
+            color: vars.$text-color;
+            outline: none;
+        }
+
+        &--invalid,
+        &--invalid:focus {
+            border-color: vars.$error-color;
+        }
+    }
+
+    &__error {
+        margin: 4px 0 0;
+        padding-left: vars.$spacing-small;
+        color: vars.$error-color;
+        font-size: 0.85rem;
+    }
+}

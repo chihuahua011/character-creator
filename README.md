@@ -32,6 +32,8 @@ comments throughout.
   message as ready-to-copy text. Choose plain text (a `[Header]` per field) or
   JSON, copy each part on its own or everything at once. Empty fields are left
   out, and greetings are copied as the raw markdown you typed.
+- **Renamable fields:** click the name of any field, built-in or custom, to rename
+  it. The new name is saved in the character's file and used in the export.
 - **Reorderable fields:** move the fields of the Personality and Context sheets
   by dragging a field's handle or with its up and down buttons. The new order is
   saved with the character and the Export tab follows it.
@@ -45,8 +47,8 @@ comments throughout.
 
 | Phase | What |
 |-------|------|
-| 8 | Rename the built-in fields too. The new names are stored in the character's file and used in the export |
-| 9 | Polish and release: error handling, keyboard shortcuts, app icon, release AppImage |
+| 9 | Settings page (details to be planned): autosave delay, a switch between autosave and manual saving with a Save button, and default field names for newly created characters |
+| 10 | Polish and release: error handling, saving pending changes when the app closes, keyboard shortcuts, app icon, release AppImage |
 | Later | Export to files, version history (snapshots with restore), import of existing character cards |
 
 ## How characters are stored

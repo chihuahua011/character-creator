@@ -18,6 +18,7 @@ import type { CharacterField } from "../types/character";
 import { moveItem } from "../utils/moveItem";
 import { countApproximateTokens } from "../utils/tokenCounter";
 import AutoGrowTextarea from "./AutoGrowTextarea";
+import FieldLabelInput from "./FieldLabelInput";
 import SortableFieldItem from "./SortableFieldItem";
 import TokenCount from "./TokenCount";
 import "./FieldSheetEditor.scss";
@@ -150,44 +151,31 @@ function FieldSheetEditor({ fields, onFieldsChanged }: FieldSheetEditorProps) {
                             }
                         >
                             <div className="field-sheet__field-header">
-                                {field.isCustom ? (
-                                    <>
-                                        <input
-                                            className="field-sheet__label-input"
-                                            type="text"
-                                            value={field.label}
-                                            aria-label="Field name"
-                                            onChange={(event) =>
-                                                changeField(field.key, {
-                                                    label: event.target.value,
-                                                })
-                                            }
-                                        />
-                                        <TokenCount
-                                            count={countApproximateTokens(
-                                                field.value,
-                                            )}
-                                        />
-                                        <button
-                                            className="button-secondary"
-                                            onClick={() =>
-                                                handleRemoveClicked(field)
-                                            }
-                                        >
-                                            Remove
-                                        </button>
-                                    </>
-                                ) : (
-                                    <>
-                                        <h3 className="field-sheet__label">
-                                            {field.label}
-                                        </h3>
-                                        <TokenCount
-                                            count={countApproximateTokens(
-                                                field.value,
-                                            )}
-                                        />
-                                    </>
+                                <FieldLabelInput
+                                    label={field.label}
+                                    otherLabels={fields
+                                        .filter(
+                                            (other) => other.key !== field.key,
+                                        )
+                                        .map((other) => other.label)}
+                                    onLabelCommitted={(newLabel) =>
+                                        changeField(field.key, {
+                                            label: newLabel,
+                                        })
+                                    }
+                                />
+                                <TokenCount
+                                    count={countApproximateTokens(field.value)}
+                                />
+                                {field.isCustom && (
+                                    <button
+                                        className="button-secondary"
+                                        onClick={() =>
+                                            handleRemoveClicked(field)
+                                        }
+                                    >
+                                        Remove
+                                    </button>
                                 )}
                             </div>
 

@@ -17,13 +17,6 @@
         text-align: right;
     }
 
-    &__label {
-        flex: 1; // pushes the token count to the right edge
-        margin: 0;
-        font-size: 1rem;
-        color: vars.$muted-text-color;
-    }
-
     &__label-input {
         flex: 1;
         padding: vars.$spacing-small vars.$spacing-medium;
