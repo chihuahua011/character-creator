@@ -1,11 +1,12 @@
-# Character Creator
+# Character Vault
 
 A desktop app for writing character sheets for AI chatbots and roleplay. Each
 character has a personality sheet, a context sheet and one or more first
 messages, and everything is saved as plain, human-readable files that you can
 open, back up or put under Git.
 
-It is built primarily for Linux and ships as an AppImage. It is also a
+It is built primarily for Linux and ships as an AppImage (see
+[Download](#download)). It is also a
 learning project: the code is written to be read, with descriptive names and
 comments throughout.
 
@@ -59,6 +60,9 @@ comments throughout.
 - **Readable errors:** problems show in a red box with a plain explanation of
   the likely cause and the technical details underneath. Dismiss them, or they
   go away by themselves once the same action works again.
+- **Keyboard shortcuts:** Ctrl+N new character, Ctrl+, open or close the
+  settings, Ctrl+S save the open character and Ctrl+Shift+S save every
+  character with unsaved changes (the two save shortcuts are for manual saving).
 - **Autosave:** edits are written to disk a moment after you stop typing.
 - **Dark mode** interface.
 
@@ -66,8 +70,21 @@ comments throughout.
 
 | Phase | What |
 |-------|------|
-| 12 | Release: app icon, AppImage build, download instructions, more keyboard shortcuts |
 | Later | Export to files, version history (snapshots with restore), import of existing character cards |
+
+## Download
+
+Download the `.AppImage` file from the
+[Releases page](https://github.com/chihuahua011/character-creator/releases),
+make it executable and run it:
+
+```bash
+chmod +x Character*.AppImage
+./Character*.AppImage
+```
+
+If it does not start, your system may need FUSE 2 (on Ubuntu 22.04 and newer:
+`sudo apt install libfuse2`).
 
 ## How characters are stored
 
@@ -161,6 +178,8 @@ src/
   types/        the shape of a character and other data
   utils/        small helpers: folder names, search and tag filtering
   styles/       Sass variables and global styles
+.github/
+  workflows/    release.yml, which builds the AppImage into a draft release
 src-tauri/
   src/lib.rs    the Rust commands: check folder, load, save, rename and delete
                 characters, import, read, copy and remove avatar images, and
@@ -223,11 +242,23 @@ npm version minor --no-git-tag-version   # or "patch", or an exact number like 0
 Then:
 
 1. Set the same `version` in `src-tauri/Cargo.toml`.
-2. Move the `[Unreleased]` notes in `CHANGELOG.md` under the new version and add the date.
-3. Commit, tag and push:
+2. Commit, tag and push:
 
 ```bash
 git commit -am "release: v0.4.0"
 git tag v0.4.0
 git push origin dev --tags
 ```
+
+## Releases
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`). Merge
+`dev` into `main` and push `main`. If the version in `package.json` has no
+release yet, the workflow builds the AppImage on Ubuntu 22.04 and creates a
+**draft** release called `vX.Y.Z` with the file attached. A push to `main`
+that does not change the version builds nothing.
+
+Open the draft under Releases, check the notes and the file, and press
+**Publish release**. The Actions tab also has a "Run workflow" button that
+builds the current version again even when a release exists, which is useful
+when a build failed halfway.
