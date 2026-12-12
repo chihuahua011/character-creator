@@ -66,12 +66,6 @@ comments throughout.
 - **Autosave:** edits are written to disk a moment after you stop typing.
 - **Dark mode** interface.
 
-### Planned
-
-| Phase | What |
-|-------|------|
-| Later | Export to files, version history (snapshots with restore), import of existing character cards |
-
 ## Download
 
 Download the `.AppImage` file from the

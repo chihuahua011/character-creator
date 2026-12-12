@@ -1,5 +1,5 @@
 [package]
-name = "character-creator"
+name = "character-vault"
 version = "0.14.0"
 description = "Character sheets for AI chatbots and roleplay"
 authors = ["you"]
