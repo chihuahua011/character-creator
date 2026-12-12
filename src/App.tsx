@@ -1,5 +1,6 @@
 import { getVersion } from "@tauri-apps/api/app";
 import { useEffect, useRef, useState } from "react";
+import AvatarCropDialog from "./components/AvatarCropDialog";
 import CharacterEditor from "./components/CharacterEditor";
 import CharacterList from "./components/CharacterList";
 import ErrorBanner from "./components/ErrorBanner";
@@ -36,6 +37,8 @@ function App() {
     loadCustomSettingsFolderPath,
   );
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  // Whether the window for cropping the open character's avatar is showing.
+  const [isCropDialogOpen, setIsCropDialogOpen] = useState(false);
   const [hasUnsavedSettingsChanges, setHasUnsavedSettingsChanges] = useState(false);
   const [appVersion, setAppVersion] = useState<string | null>(null);
   const [searchText, setSearchText] = useState("");
@@ -205,6 +208,15 @@ function App() {
     };
   }, []);
 
+  // A new picture always gets the crop window straight away, so the user can
+  // choose which part of it is shown.
+  async function handleChooseAvatarClicked(folderName: string) {
+    const wasPictureChanged = await chooseAvatarImage(folderName);
+    if (wasPictureChanged) {
+      setIsCropDialogOpen(true);
+    }
+  }
+
   async function handleChooseFolderClicked() {
     const chosenFolderPath = await askUserToPickFolder();
     if (chosenFolderPath === null) {
@@ -368,7 +380,8 @@ function App() {
         onNameChanged={(newName) => updateCharacter(folderName, { name: newName })}
         onNameEditingFinished={() => renameFolderToMatchName(folderName)}
         onTagsChanged={(newTags) => updateCharacter(folderName, { tags: newTags })}
-        onChooseAvatarClicked={() => chooseAvatarImage(folderName)}
+        onChooseAvatarClicked={() => handleChooseAvatarClicked(folderName)}
+        onCropAvatarClicked={() => setIsCropDialogOpen(true)}
         onRemoveAvatarClicked={() => removeAvatar(folderName)}
         onPersonalityFieldsChanged={(newFields) =>
           updateCharacter(folderName, { personalityFields: newFields })
@@ -390,7 +403,7 @@ function App() {
   return (
     <div className="app-layout">
       <aside className="app-layout__sidebar">
-        <h1 className="app-layout__title">Character Creator</h1>
+        <h1 className="app-layout__title">Character Vault</h1>
 
         {usableFolderPath !== null && (
           <CharacterList
@@ -424,6 +437,26 @@ function App() {
         <ErrorBanner errors={errors} onDismissClicked={dismissError} />
         <SettingsContext.Provider value={settings}>{renderMainArea()}</SettingsContext.Provider>
       </main>
+
+      {isCropDialogOpen &&
+        usableFolderPath !== null &&
+        selectedCharacter !== null &&
+        selectedCharacter.character.avatarFileName !== null && (
+          <AvatarCropDialog
+            // A different picture starts the dialog over.
+            key={selectedCharacter.character.avatarFileName}
+            charactersFolderPath={usableFolderPath}
+            folderName={selectedCharacter.folderName}
+            avatarFileName={selectedCharacter.character.avatarFileName}
+            characterName={selectedCharacter.character.name}
+            initialCrop={selectedCharacter.character.avatarCrop}
+            onSaveClicked={(newCrop) => {
+              updateCharacter(selectedCharacter.folderName, { avatarCrop: newCrop });
+              setIsCropDialogOpen(false);
+            }}
+            onCancelClicked={() => setIsCropDialogOpen(false)}
+          />
+        )}
     </div>
   );
 }

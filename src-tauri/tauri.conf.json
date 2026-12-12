@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "character-creator",
+  "productName": "Character Vault",
   "version": "../package.json",
   "identifier": "com.chihuahua011.character-creator",
   "build": {

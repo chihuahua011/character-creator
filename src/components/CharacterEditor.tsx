@@ -20,6 +20,7 @@ interface CharacterEditorProps {
     onNameEditingFinished: () => void;
     onTagsChanged: (newTags: string[]) => void;
     onChooseAvatarClicked: () => void;
+    onCropAvatarClicked: () => void;
     onRemoveAvatarClicked: () => void;
     onPersonalityFieldsChanged: (newFields: CharacterField[]) => void;
     onContextFieldsChanged: (newFields: CharacterField[]) => void;
@@ -40,6 +41,7 @@ function CharacterEditor({
     onNameEditingFinished,
     onTagsChanged,
     onChooseAvatarClicked,
+    onCropAvatarClicked,
     onRemoveAvatarClicked,
     onPersonalityFieldsChanged,
     onContextFieldsChanged,
@@ -67,6 +69,7 @@ function CharacterEditor({
                         charactersFolderPath={charactersFolderPath}
                         folderName={folderName}
                         avatarFileName={character.avatarFileName}
+                        avatarCrop={character.avatarCrop}
                         characterName={character.name}
                         sizeInPixels={96}
                     />
@@ -80,12 +83,20 @@ function CharacterEditor({
                                 : "Change"}
                         </button>
                         {character.avatarFileName !== null && (
-                            <button
-                                className="button-secondary character-editor__small-button"
-                                onClick={onRemoveAvatarClicked}
-                            >
-                                Remove
-                            </button>
+                            <>
+                                <button
+                                    className="button-secondary character-editor__small-button"
+                                    onClick={onCropAvatarClicked}
+                                >
+                                    Crop
+                                </button>
+                                <button
+                                    className="button-secondary character-editor__small-button"
+                                    onClick={onRemoveAvatarClicked}
+                                >
+                                    Remove
+                                </button>
+                            </>
                         )}
                     </div>
                 </div>

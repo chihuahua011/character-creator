@@ -310,15 +310,16 @@ export function useCharacters(
     }
 
     // Lets the user pick a picture, stores it, and remembers its file name.
-    async function chooseAvatarImage(folderName: string) {
+    // Resolves to true when a new picture was set (the screen then opens the crop window).
+    async function chooseAvatarImage(folderName: string): Promise<boolean> {
         if (usableFolderPath === null) {
-            return;
+            return false;
         }
 
         try {
             const sourceImagePath = await askUserToPickImage();
             if (sourceImagePath === null) {
-                return; // the user cancelled
+                return false; // the user cancelled
             }
 
             const avatarFileName = await importAvatarImage(
@@ -326,11 +327,14 @@ export function useCharacters(
                 folderName,
                 sourceImagePath,
             );
-            updateCharacter(folderName, { avatarFileName });
+            // A new picture starts without a crop of its own.
+            updateCharacter(folderName, { avatarFileName, avatarCrop: null });
             await saveNowIfAutosaveIsOff(folderName);
             clearError("avatar");
+            return true;
         } catch (error) {
             reportError("avatar", "Could not use that image", error);
+            return false;
         }
     }
 
@@ -352,7 +356,10 @@ export function useCharacters(
                 folderName,
                 entry.character.avatarFileName,
             );
-            updateCharacter(folderName, { avatarFileName: null });
+            updateCharacter(folderName, {
+                avatarFileName: null,
+                avatarCrop: null,
+            });
             await saveNowIfAutosaveIsOff(folderName);
             clearError("avatar");
         } catch (error) {

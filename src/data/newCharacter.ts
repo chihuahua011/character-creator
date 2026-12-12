@@ -29,6 +29,7 @@ export function createNewCharacter(
         greetings: [],
         tags: [],
         avatarFileName: null,
+        avatarCrop: null,
         createdAt: nowAsText,
         updatedAt: nowAsText,
     };

@@ -23,6 +23,15 @@ export interface Greeting {
     isDefault: boolean;
 }
 
+// Which part of the avatar picture is shown inside the round avatar.
+// The picture itself is never cut: only these three numbers are saved, so the
+// crop can be changed again at any time. See utils/avatarCrop.ts for what they mean.
+export interface AvatarCrop {
+    zoom: number;
+    focusX: number;
+    focusY: number;
+}
+
 export interface Character {
     // Lets us upgrade old files if we ever change this layout.
     schemaVersion: number;
@@ -33,6 +42,8 @@ export interface Character {
     tags: string[];
     // Name of the picture file inside the character's folder, or null if there is none.
     avatarFileName: string | null;
+    // null means "no crop chosen": the middle of the picture is shown.
+    avatarCrop: AvatarCrop | null;
     // Dates are stored as text such as "2026-12-09T14:30:00.000Z"
     createdAt: string;
     updatedAt: string;

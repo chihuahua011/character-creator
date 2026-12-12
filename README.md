@@ -28,6 +28,11 @@ comments throughout.
   a character, and filter the list by one or more tags.
 - **Avatar images:** give each character a picture. Large images are shrunk
   automatically and stored in the character's own folder.
+- **Avatar crop:** choose which part of the picture the round avatar shows, so
+  a tall portrait does not lose its face. Drag the picture and zoom; the crop
+  window opens by itself whenever you change the image, or later with "Crop".
+  Only three numbers are saved, so the picture itself is never cut and the
+  crop can be changed again at any time.
 - **Export tab:** see the Personality sheet, the Context sheet and every first
   message as ready-to-copy text. Choose plain text (a `[Header]` per field) or
   JSON, copy each part on its own or everything at once. Empty fields are left
@@ -61,7 +66,7 @@ comments throughout.
 
 | Phase | What |
 |-------|------|
-| 11 | Release: app icon, AppImage build, download instructions, more keyboard shortcuts |
+| 12 | Release: app icon, AppImage build, download instructions, more keyboard shortcuts |
 | Later | Export to files, version history (snapshots with restore), import of existing character cards |
 
 ## How characters are stored
@@ -94,6 +99,7 @@ is also how custom fields work:
   ],
   "tags": ["fantasy", "bard"],
   "avatarFileName": "avatar-1765000000000.webp",
+  "avatarCrop": { "zoom": 1.5, "focusX": 0.5, "focusY": 0.1 },
   "createdAt": "2026-12-09T14:30:00.000Z",
   "updatedAt": "2026-12-09T14:35:12.000Z"
 }

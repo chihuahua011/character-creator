@@ -1,6 +1,7 @@
 // Reads and writes character files by calling the Rust side
 import { invoke } from "@tauri-apps/api/core";
 import type { Character, LoadedCharacter } from "../types/character";
+import { sanitizeAvatarCrop } from "../utils/avatarCrop";
 
 // What the Rust function hands back for each character folder it finds.
 interface LoadedCharacterFile {
@@ -51,6 +52,8 @@ export async function loadAllCharacters(
                     character: {
                         ...parsedJson,
                         avatarFileName: parsedJson.avatarFileName ?? null,
+                        // Files from before avatar crops existed have none.
+                        avatarCrop: sanitizeAvatarCrop(parsedJson.avatarCrop),
                     },
                 });
             } else {

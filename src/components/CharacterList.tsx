@@ -118,6 +118,9 @@ function CharacterList({
                                     avatarFileName={
                                         loadedCharacter.character.avatarFileName
                                     }
+                                    avatarCrop={
+                                        loadedCharacter.character.avatarCrop
+                                    }
                                     characterName={
                                         loadedCharacter.character.name
                                     }

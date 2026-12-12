@@ -1,0 +1,15 @@
+.cropped-image {
+    position: relative;
+    flex-shrink: 0; // never squeeze the picture when the row gets narrow
+    overflow: hidden; // what sticks out of the window is not shown
+
+    &--round {
+        border-radius: 50%;
+    }
+
+    &__picture {
+        position: absolute;
+        object-fit: cover; // fill the box and cut the extra, never stretch
+        user-select: none;
+    }
+}

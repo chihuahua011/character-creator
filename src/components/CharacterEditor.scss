@@ -22,7 +22,10 @@
 
     &__avatar-buttons {
         display: flex;
+        flex-wrap: wrap; // three buttons do not fit next to each other
         gap: 4px;
+        justify-content: center;
+        max-width: 140px;
     }
 
     &__small-button {

@@ -1,0 +1,99 @@
+@use "../styles/variables" as vars;
+
+// The dark layer over the whole app, with the dialog in its middle.
+.avatar-crop-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 100; // above the sticky error box and everything else
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(0, 0, 0, 0.65);
+
+    &__panel {
+        display: flex;
+        flex-direction: column;
+        gap: vars.$spacing-medium;
+        max-height: 100vh;
+        padding: vars.$spacing-large;
+        overflow-y: auto;
+        border: 1px solid vars.$panel-border-color;
+        border-radius: vars.$border-radius;
+        background-color: vars.$panel-color;
+    }
+
+    &__title {
+        margin: 0;
+    }
+
+    &__hint {
+        max-width: 320px;
+        margin: 0;
+        color: vars.$muted-text-color;
+        font-size: 0.9rem;
+    }
+
+    // The square in which the picture is moved.
+    &__window {
+        position: relative;
+        align-self: center;
+        overflow: hidden;
+        border-radius: vars.$border-radius;
+        background-color: vars.$background-color;
+        cursor: grab;
+        touch-action: none; // lets the drag work without the page scrolling instead
+        user-select: none;
+
+        &:active {
+            cursor: grabbing;
+        }
+
+        &:focus-visible {
+            outline: 2px solid vars.$accent-color;
+        }
+    }
+
+    &__loading {
+        margin: 0;
+        padding: vars.$spacing-large;
+        color: vars.$muted-text-color;
+    }
+
+    // A thin ring marks the circle, and the corners outside it are dimmed.
+    &__circle-guide {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(
+            circle closest-side,
+            transparent calc(100% - 1px),
+            rgba(255, 255, 255, 0.85) calc(100% - 1px),
+            rgba(255, 255, 255, 0.85) 100%,
+            rgba(0, 0, 0, 0.6) 100%
+        );
+    }
+
+    &__zoom {
+        display: flex;
+        gap: vars.$spacing-small;
+        align-items: center;
+
+        input {
+            flex: 1;
+            accent-color: vars.$accent-color;
+        }
+    }
+
+    &__previews {
+        display: flex;
+        gap: vars.$spacing-medium;
+        align-items: center;
+        color: vars.$muted-text-color;
+    }
+
+    &__buttons {
+        display: flex;
+        gap: vars.$spacing-small;
+        justify-content: flex-end;
+    }
+}

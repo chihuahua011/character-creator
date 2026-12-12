@@ -1,10 +1,14 @@
 import { useAvatarImageUrl } from "../hooks/useAvatarImageUrl";
+import type { AvatarCrop } from "../types/character";
+import CroppedImage from "./CroppedImage";
 import "./AvatarImage.scss";
 
 interface AvatarImageProps {
     charactersFolderPath: string;
     folderName: string,
     avatarFileName: string | null,
+    // Which part of the picture is shown, or null for the middle of it.
+    avatarCrop: AvatarCrop | null,
     characterName: string,
     sizeInPixels: number,
 }
@@ -15,6 +19,7 @@ function AvatarImage({
     charactersFolderPath,
     folderName,
     avatarFileName,
+    avatarCrop,
     characterName,
     sizeInPixels,
 }: AvatarImageProps) {
@@ -34,11 +39,12 @@ function AvatarImage({
     }
 
     return (
-        <img
-            className="avatar-image" 
-            src={imageUrl} 
+        <CroppedImage
+            imageUrl={imageUrl}
+            crop={avatarCrop}
+            sizeInPixels={sizeInPixels}
             alt={`${characterName} avatar`}
-            style={{ width: sizeInPixels, height: sizeInPixels }}
+            isRound={true}
         />
     )
 }
