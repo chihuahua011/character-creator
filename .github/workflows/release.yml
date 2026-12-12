@@ -83,6 +83,13 @@ jobs:
         if: steps.existing.outputs.found == 'false' || github.event_name == 'workflow_dispatch'
         run: npm ci
 
+      # Gear Lever and other AppImage managers read the version from the
+      # desktop file inside the AppImage. Tauri's template cannot fill in the
+      # version itself, so it is written into our template here.
+      - name: Put the version in the desktop file template
+        if: steps.existing.outputs.found == 'false' || github.event_name == 'workflow_dispatch'
+        run: sed -i "s/^X-AppImage-Version=.*/X-AppImage-Version=${{ steps.version.outputs.number }}/" src-tauri/desktop-template.desktop
+
       # Builds the app and uploads the AppImage to the release.
       # The tag (for example v0.13.0) is used if it exists and created if not.
       - name: Build the AppImage and create the draft release
